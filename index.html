@@ -33,14 +33,16 @@
 
   <style>
     /* =====================================================================
-       AURORA SILK / FROSTED TWILIGHT — ORIGINAL DESIGN SYSTEM
+       WINTER VELVET & CHAMPAGNE AURORA — LUXURY HOLIDAY DESIGN SYSTEM
        ===================================================================== */
     :root {
-      --bg-base: #070B14;
-      --glass-bg: rgba(255, 255, 255, 0.055);
-      --glass-border: rgba(255, 255, 255, 0.12);
+      --bg-base: #040A0D;
+      --glass-bg: rgba(12, 22, 26, 0.56);
+      --glass-border: rgba(253, 230, 138, 0.16);
+      --accent-gold: #F59E0B;
+      --accent-champagne: #FEF08A;
+      --accent-emerald: #10B981;
       --accent-ice: #38BDF8;
-      --accent-indigo: #6366F1;
       --gold-1: #FEF08A;
       --gold-2: #F59E0B;
       --gold-3: #FDE68A;
@@ -56,14 +58,14 @@
       padding: 0;
       min-height: 100vh;
       background-color: var(--bg-base);
-      color: #F1F5F9;
+      color: #F8FAFC;
       font-family: 'Onest', system-ui, sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
     /* ---------------------------------------------------------------------
-       LIVING ORGANIC AURORA MESH GRADIENT BACKGROUND
+       LIVING ORGANIC WINTER VELVET & CHAMPAGNE AURORA BACKGROUND
        --------------------------------------------------------------------- */
     .aurora-layer {
       position: fixed;
@@ -71,126 +73,227 @@
       z-index: 0;
       overflow: hidden;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 0%, #0D162B 0%, #070B14 68%);
+      background:
+        radial-gradient(ellipse at 50% -10%, #0C2526 0%, #051114 52%, #04080B 100%);
     }
 
     .aurora-blob {
       position: absolute;
       border-radius: 9999px;
-      filter: blur(110px);
+      filter: blur(115px);
       will-change: transform;
       mix-blend-mode: screen;
     }
 
-    /* Deep Sapphire (#1D4ED8 / 25%) */
+    /* Deep Winter Emerald */
     .blob-sapphire {
-      width: 58vw;
-      height: 58vw;
-      max-width: 720px;
-      max-height: 720px;
-      top: -18%;
-      left: -12%;
-      background: radial-gradient(circle, rgba(29, 78, 216, 0.28) 0%, rgba(29, 78, 216, 0) 72%);
-      animation: driftSapphire 24s ease-in-out infinite alternate;
+      width: 62vw;
+      height: 62vw;
+      max-width: 780px;
+      max-height: 780px;
+      top: -20%;
+      left: -14%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0) 72%);
+      animation: driftSapphire 20s ease-in-out infinite alternate;
     }
 
-    /* Glacier Teal (#0891B2 / 20%) */
+    /* Warm Champagne Gold */
     .blob-teal {
-      width: 52vw;
-      height: 52vw;
-      max-width: 660px;
-      max-height: 660px;
-      top: 12%;
+      width: 54vw;
+      height: 54vw;
+      max-width: 680px;
+      max-height: 680px;
+      top: 6%;
       right: -14%;
-      background: radial-gradient(circle, rgba(8, 145, 178, 0.22) 0%, rgba(8, 145, 178, 0) 72%);
-      animation: driftTeal 28s ease-in-out infinite alternate;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0) 72%);
+      animation: driftTeal 24s ease-in-out infinite alternate;
     }
 
-    /* Twilight Indigo (#4338CA / 25%) */
+    /* Northern Aurora Teal */
     .blob-indigo {
-      width: 60vw;
-      height: 60vw;
-      max-width: 760px;
-      max-height: 760px;
-      bottom: -22%;
-      left: 16%;
-      background: radial-gradient(circle, rgba(67, 56, 202, 0.25) 0%, rgba(67, 56, 202, 0) 72%);
-      animation: driftIndigo 26s ease-in-out infinite alternate;
+      width: 62vw;
+      height: 62vw;
+      max-width: 780px;
+      max-height: 780px;
+      bottom: -24%;
+      left: 14%;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.2) 0%, rgba(14, 165, 233, 0) 72%);
+      animation: driftIndigo 22s ease-in-out infinite alternate;
     }
 
-    /* Delicate Muted Rose-Pearl (#9D174D / 12%) */
+    /* Festive Velvet Berry Rose */
     .blob-rose {
-      width: 44vw;
-      height: 44vw;
-      max-width: 540px;
-      max-height: 540px;
-      top: 42%;
-      left: -10%;
-      background: radial-gradient(circle, rgba(157, 23, 77, 0.14) 0%, rgba(157, 23, 77, 0) 72%);
-      animation: driftRose 30s ease-in-out infinite alternate;
+      width: 46vw;
+      height: 46vw;
+      max-width: 560px;
+      max-height: 560px;
+      top: 38%;
+      left: -12%;
+      background: radial-gradient(circle, rgba(190, 18, 60, 0.16) 0%, rgba(190, 18, 60, 0) 72%);
+      animation: driftRose 26s ease-in-out infinite alternate;
     }
 
     @keyframes driftSapphire {
       0%   { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(7%, 9%) scale(1.12); }
+      100% { transform: translate(8%, 10%) scale(1.14); }
     }
     @keyframes driftTeal {
       0%   { transform: translate(0, 0) scale(1.04); }
-      100% { transform: translate(-8%, 10%) scale(0.95); }
+      100% { transform: translate(-9%, 11%) scale(0.94); }
     }
     @keyframes driftIndigo {
       0%   { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(-6%, -10%) scale(1.1); }
+      100% { transform: translate(-7%, -11%) scale(1.12); }
     }
     @keyframes driftRose {
-      0%   { transform: translate(0, 0) scale(0.95); }
-      100% { transform: translate(12%, -8%) scale(1.08); }
+      0%   { transform: translate(0, 0) scale(0.94); }
+      100% { transform: translate(13%, -9%) scale(1.1); }
     }
 
     /* ---------------------------------------------------------------------
-       REFINED FROSTED GLASSMORPHISM SURFACES
+       HERO MOTION GRAPHICS & METALLIC CHAMPAGNE TITLE
+       --------------------------------------------------------------------- */
+    .hero-crest {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      animation: crestFloat 4.5s ease-in-out infinite;
+    }
+    @keyframes crestFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50%      { transform: translateY(-5px) rotate(3deg); }
+    }
+    .crest-sparkle {
+      transform-origin: center;
+      animation: sparklePulse 2.8s ease-in-out infinite alternate;
+    }
+    @keyframes sparklePulse {
+      0%   { opacity: 0.55; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .hero-title {
+      background: linear-gradient(
+        110deg,
+        #FFFFFF 15%,
+        #FEF08A 38%,
+        #F59E0B 50%,
+        #FEF9C3 62%,
+        #E2E8F0 85%
+      );
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 6px 26px rgba(245, 158, 11, 0.28));
+      animation: titleSweep 6s linear infinite;
+    }
+    @keyframes titleSweep {
+      0%   { background-position: 0% center; }
+      100% { background-position: 240% center; }
+    }
+
+    /* ---------------------------------------------------------------------
+       REFINED FROSTED GLASSMORPHISM SURFACES + LUMINOUS BORDER
        --------------------------------------------------------------------- */
     .frosted-card {
       position: relative;
       background: var(--glass-bg);
-      backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
       border: 1px solid var(--glass-border);
       border-radius: 26px;
       box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-        0 24px 64px -20px rgba(0, 0, 0, 0.65);
+        inset 0 1px 0 0 rgba(254, 240, 138, 0.18),
+        0 26px 68px -20px rgba(0, 0, 0, 0.72),
+        0 0 36px -14px rgba(16, 185, 129, 0.16);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .frosted-card::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+        135deg,
+        rgba(254, 240, 138, 0.35),
+        rgba(16, 185, 129, 0.12) 45%,
+        rgba(245, 158, 11, 0.25) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0.7;
     }
 
     .frosted-tile {
-      background: rgba(255, 255, 255, 0.045);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(254, 240, 138, 0.13);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
       border-radius: 18px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .frosted-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(254, 240, 138, 0.32);
     }
 
-    /* Primary Silky Ice-Blue to Soft-Indigo Button */
+    @keyframes tickPop {
+      0%   { transform: scale(1.14); filter: brightness(1.3); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    .tick-pop {
+      animation: tickPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Primary Luxury Champagne-Gold Button with Animated Sheen */
     .btn-aurora {
-      background: linear-gradient(135deg, #38BDF8 0%, #6366F1 100%);
-      color: #FFFFFF;
-      font-weight: 600;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 52%, #D97706 100%);
+      color: #140D02;
+      font-weight: 700;
       border-radius: 16px;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.3),
-        0 10px 28px -8px rgba(56, 189, 248, 0.45);
-      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 12px 30px -8px rgba(245, 158, 11, 0.5);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.2s ease;
+    }
+    .btn-aurora::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.45) 50%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      animation: btnSheen 4.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes btnSheen {
+      0%, 62% { left: -100%; }
+      100%    { left: 160%; }
     }
     .btn-aurora:hover:not(:disabled) {
-      filter: brightness(1.08);
+      filter: brightness(1.07);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.38),
-        0 14px 34px -6px rgba(99, 102, 241, 0.55);
-      transform: translateY(-1px);
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        0 16px 36px -6px rgba(245, 158, 11, 0.62);
+      transform: translateY(-2px);
     }
     .btn-aurora:active:not(:disabled) {
-      transform: scale(0.985);
+      transform: scale(0.975);
     }
     .btn-aurora:disabled {
       opacity: 0.45;
@@ -199,15 +302,15 @@
 
     .btn-ghost {
       background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.13);
       border-radius: 16px;
       color: #CBD5E1;
-      transition: all 0.2s ease;
+      transition: all 0.22s ease;
     }
     .btn-ghost:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.24);
-      color: #FFFFFF;
+      background: rgba(254, 240, 138, 0.08);
+      border-color: rgba(254, 240, 138, 0.32);
+      color: #FEF9C3;
     }
 
     /* ---------------------------------------------------------------------
@@ -220,17 +323,18 @@
       font-family: 'Unbounded', monospace;
       font-size: 1.35rem;
       font-weight: 600;
-      color: #F8FAFC;
-      background: rgba(7, 11, 20, 0.55);
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      color: #FEF9C3;
+      background: rgba(4, 10, 13, 0.6);
+      border: 1.5px solid rgba(254, 240, 138, 0.18);
       border-radius: 16px;
       outline: none;
-      transition: all 0.2s ease;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .pin-box:focus {
-      border-color: #38BDF8;
-      background: rgba(56, 189, 248, 0.08);
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+      border-color: #F59E0B;
+      background: rgba(245, 158, 11, 0.1);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+      transform: translateY(-2px);
     }
     @media (max-width: 390px) {
       .pin-box { width: 48px; height: 58px; font-size: 1.2rem; }
@@ -247,12 +351,12 @@
       animation: shakeX 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
-    /* Smooth View Reveal */
+    /* Smooth Spring View Reveal */
     .view-fade {
-      animation: viewFade 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: viewFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes viewFade {
-      from { opacity: 0; transform: translateY(8px) scale(0.992); }
+      from { opacity: 0; transform: translateY(14px) scale(0.975); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
     }
 
@@ -262,10 +366,17 @@
     .roulette-shell {
       position: relative;
       overflow: hidden;
-      background: rgba(7, 11, 20, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(4, 10, 13, 0.72);
+      border: 1px solid rgba(254, 240, 138, 0.16);
       border-radius: 20px;
-      box-shadow: inset 0 2px 24px rgba(0, 0, 0, 0.55);
+      box-shadow: inset 0 2px 26px rgba(0, 0, 0, 0.65);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .roulette-shell.is-spinning {
+      border-color: rgba(245, 158, 11, 0.5);
+      box-shadow:
+        inset 0 2px 28px rgba(0, 0, 0, 0.7),
+        0 0 32px -6px rgba(245, 158, 11, 0.35);
     }
 
     .roulette-vignette {
@@ -275,12 +386,12 @@
       pointer-events: none;
       background: linear-gradient(
         90deg,
-        #080D18 0%,
-        rgba(8, 13, 24, 0.85) 14%,
-        rgba(8, 13, 24, 0) 32%,
-        rgba(8, 13, 24, 0) 68%,
-        rgba(8, 13, 24, 0.85) 86%,
-        #080D18 100%
+        #050C0F 0%,
+        rgba(5, 12, 15, 0.88) 14%,
+        rgba(5, 12, 15, 0) 32%,
+        rgba(5, 12, 15, 0) 68%,
+        rgba(5, 12, 15, 0.88) 86%,
+        #050C0F 100%
       );
     }
 
@@ -291,37 +402,37 @@
       left: 50%;
       width: 2px;
       transform: translateX(-50%);
-      background: linear-gradient(180deg, #38BDF8 0%, #818CF8 50%, #38BDF8 100%);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+      background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 50%, #10B981 100%);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.9);
       z-index: 25;
       pointer-events: none;
       transition: box-shadow 0.08s ease;
     }
     .roulette-pointer-line.is-gold {
       background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 50%, #FDE68A 100%);
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.9);
+      box-shadow: 0 0 22px rgba(245, 158, 11, 1);
     }
     .roulette-pointer-line.tick-pulse {
-      box-shadow: 0 0 22px #FFFFFF, 0 0 32px rgba(56, 189, 248, 0.95);
+      box-shadow: 0 0 24px #FFFFFF, 0 0 36px rgba(254, 240, 138, 0.95);
     }
 
     .pointer-cap-top, .pointer-cap-bot {
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
-      width: 12px;
-      height: 7px;
+      width: 14px;
+      height: 8px;
       z-index: 26;
       pointer-events: none;
     }
     .pointer-cap-top {
       top: 0;
-      background: #38BDF8;
+      background: #FEF08A;
       clip-path: polygon(0 0, 100% 0, 50% 100%);
     }
     .pointer-cap-bot {
       bottom: 0;
-      background: #6366F1;
+      background: #10B981;
       clip-path: polygon(50% 0, 100% 100%, 0 100%);
     }
 
@@ -346,20 +457,20 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 16px;
       user-select: none;
-      transition: transform 0.28s ease, border-color 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
     }
     .roulette-card.is-winner {
-      border-color: rgba(56, 189, 248, 0.85);
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.22));
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
-      transform: scale(1.05);
+      border-color: rgba(16, 185, 129, 0.9);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(245, 158, 11, 0.2));
+      box-shadow: 0 0 32px rgba(16, 185, 129, 0.42);
+      transform: scale(1.06);
       z-index: 12;
     }
     .roulette-card.is-winner-gold {
       border-color: #FDE68A;
-      background: linear-gradient(145deg, rgba(254, 240, 138, 0.26), rgba(245, 158, 11, 0.28));
-      box-shadow: 0 0 34px rgba(245, 158, 11, 0.5);
-      transform: scale(1.06);
+      background: linear-gradient(145deg, rgba(254, 240, 138, 0.28), rgba(245, 158, 11, 0.32));
+      box-shadow: 0 0 38px rgba(245, 158, 11, 0.6);
+      transform: scale(1.08);
       z-index: 12;
     }
     @media (max-width: 640px) {
@@ -367,31 +478,72 @@
     }
 
     /* ---------------------------------------------------------------------
-       REVEAL CARD (NORMAL AURORA + LIQUID CHAMPAGNE-GOLD EDITION)
+       REVEAL CARD (3D TILT + HOLOGRAPHIC GLARE + LIGHT BURST + GOLDEN EDITION)
        --------------------------------------------------------------------- */
+    .reveal-stage {
+      perspective: 1000px;
+    }
+
     .reveal-card {
       position: relative;
       overflow: hidden;
       border-radius: 28px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.65) 100%);
-      backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.14) 0%, rgba(10, 22, 26, 0.78) 55%, rgba(245, 158, 11, 0.12) 100%);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border: 1px solid rgba(254, 240, 138, 0.34);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.2),
-        0 28px 70px -18px rgba(0, 0, 0, 0.72),
-        0 0 42px -12px rgba(56, 189, 248, 0.28);
-      transition: all 0.35s ease;
+        inset 0 1px 0 rgba(254, 240, 138, 0.3),
+        0 30px 75px -18px rgba(0, 0, 0, 0.78),
+        0 0 48px -12px rgba(16, 185, 129, 0.3);
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.18s ease-out, box-shadow 0.35s ease;
+    }
+
+    /* Dynamic Holographic Pointer Glare */
+    .reveal-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(254, 240, 138, 0.22) 0%,
+        rgba(16, 185, 129, 0.08) 32%,
+        transparent 65%
+      );
+      opacity: var(--glare, 0);
+      transition: opacity 0.3s ease;
+      z-index: 2;
     }
 
     /* Liquid Champagne-Gold Shimmering Card for АЛТАН МОНИТА */
     .reveal-card.is-golden {
-      background: linear-gradient(155deg, rgba(254, 240, 138, 0.14) 0%, rgba(245, 158, 11, 0.12) 45%, rgba(20, 14, 6, 0.82) 100%);
-      border: 1.5px solid rgba(253, 230, 138, 0.65);
+      background: linear-gradient(155deg, rgba(254, 240, 138, 0.18) 0%, rgba(245, 158, 11, 0.14) 45%, rgba(20, 14, 6, 0.85) 100%);
+      border: 1.5px solid rgba(253, 230, 138, 0.72);
       box-shadow:
-        inset 0 1px 0 rgba(254, 240, 138, 0.55),
-        0 28px 75px -15px rgba(0, 0, 0, 0.8),
-        0 0 60px -10px rgba(245, 158, 11, 0.45);
+        inset 0 1px 0 rgba(254, 240, 138, 0.6),
+        0 30px 80px -15px rgba(0, 0, 0, 0.85),
+        0 0 65px -8px rgba(245, 158, 11, 0.5);
+    }
+
+    @keyframes revealBurst {
+      0%   { transform: translate(-50%, -50%) scale(0.3); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+    }
+    .reveal-burst-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 180px;
+      height: 180px;
+      border-radius: 9999px;
+      border: 2px solid rgba(254, 240, 138, 0.75);
+      box-shadow: 0 0 40px rgba(245, 158, 11, 0.6);
+      pointer-events: none;
+      z-index: 3;
+      animation: revealBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .golden-shimmer-bar {
@@ -401,13 +553,13 @@
       background: linear-gradient(
         115deg,
         transparent 20%,
-        rgba(254, 240, 138, 0.18) 45%,
-        rgba(255, 255, 255, 0.28) 50%,
-        rgba(245, 158, 11, 0.16) 55%,
+        rgba(254, 240, 138, 0.2) 45%,
+        rgba(255, 255, 255, 0.32) 50%,
+        rgba(245, 158, 11, 0.18) 55%,
         transparent 80%
       );
       transform: translateX(-120%);
-      animation: goldShimmer 4.2s ease-in-out infinite;
+      animation: goldShimmer 3.8s ease-in-out infinite;
     }
     @keyframes goldShimmer {
       0%   { transform: translateX(-120%); }
@@ -442,7 +594,7 @@
     /* Custom Scrollbar */
     .sleek-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .sleek-scroll::-webkit-scrollbar-track { background: transparent; }
-    .sleek-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+    .sleek-scroll::-webkit-scrollbar-thumb { background: rgba(254, 240, 138, 0.25); border-radius: 999px; }
   </style>
 </head>
 
@@ -493,13 +645,32 @@
 
     <!-- HERO HEADER & LIVE COUNTDOWN -->
     <section class="w-full max-w-md text-center mb-7">
-      <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-[0.06em] text-white mb-5">
+      <!-- Animated Holiday Star Crest Motion Graphic -->
+      <div class="hero-crest" aria-hidden="true">
+        <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id="crestGold" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FEF08A" />
+              <stop offset="50%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#10B981" />
+            </linearGradient>
+          </defs>
+          <path class="crest-sparkle" d="M24 3L27.2 17.8L42 21L27.2 24.2L24 39L20.8 24.2L6 21L20.8 17.8L24 3Z" fill="url(#crestGold)" />
+          <circle cx="37" cy="11" r="2.2" fill="#FEF08A" opacity="0.85" />
+          <circle cx="11" cy="34" r="1.8" fill="#10B981" opacity="0.85" />
+        </svg>
+      </div>
+
+      <h1 class="hero-title font-display text-4xl sm:text-5xl font-bold tracking-[0.08em] mb-1.5">
         МОНИТА
       </h1>
+      <p class="text-[11px] font-semibold tracking-[0.28em] text-amber-200/75 uppercase mb-5">
+        2026 • WINTER EDITION
+      </p>
 
       <!-- Live Countdown Card -->
       <div class="frosted-card p-4 sm:p-5">
-        <p class="text-xs font-medium text-slate-300 tracking-wide mb-3.5">
+        <p class="text-xs font-medium text-amber-100/80 tracking-wide mb-3.5">
           Зарлагдах өдөр • 12 сарын 7 (Даваа)
         </p>
 
@@ -518,13 +689,13 @@
             <div class="text-[10px] font-semibold tracking-wider text-slate-400 mt-1.5">МИН</div>
           </div>
           <div class="frosted-tile py-3 px-1">
-            <div id="cdSecs" class="font-display text-xl sm:text-2xl font-bold text-sky-300 leading-none">00</div>
+            <div id="cdSecs" class="font-display text-xl sm:text-2xl font-bold text-amber-300 leading-none">00</div>
             <div class="text-[10px] font-semibold tracking-wider text-slate-400 mt-1.5">СЕК</div>
           </div>
         </div>
 
         <!-- Zero-State Reveal Day Banner -->
-        <div id="countdownDoneBanner" class="hidden py-2.5 px-4 rounded-2xl bg-sky-400/15 border border-sky-300/30 text-sm font-semibold text-sky-200">
+        <div id="countdownDoneBanner" class="hidden py-2.5 px-4 rounded-2xl bg-amber-400/15 border border-amber-300/35 text-sm font-semibold text-amber-200">
           Өнөөдөр Монита зарлагдах өдөр!
         </div>
       </div>
@@ -691,8 +862,9 @@
       </section>
 
       <!-- STEP 4: REVEAL CARD (NORMAL + LIQUID-GOLD АЛТАН МОНИТА) -->
-      <section id="viewReveal" class="hidden view-fade">
+      <section id="viewReveal" class="hidden view-fade reveal-stage">
         <div id="revealCard" class="reveal-card p-7 sm:p-9 text-center">
+          <div id="revealBurstRing" class="hidden"></div>
           <div id="goldenShimmer" class="hidden golden-shimmer-bar"></div>
 
           <!-- Top Meta Row -->
@@ -1068,7 +1240,13 @@
       els.cdDays.textContent = pad(days);
       els.cdHours.textContent = pad(hours);
       els.cdMins.textContent = pad(mins);
-      els.cdSecs.textContent = pad(secs);
+      const nextSecs = pad(secs);
+      if (els.cdSecs.textContent !== nextSecs) {
+        els.cdSecs.textContent = nextSecs;
+        els.cdSecs.classList.remove('tick-pop');
+        void els.cdSecs.offsetWidth;
+        els.cdSecs.classList.add('tick-pop');
+      }
     }
 
     /* ---------------------------------------------------------------------
@@ -1376,45 +1554,106 @@
     }
 
     /* ---------------------------------------------------------------------
-       6. SUBTLE DRIFTING SNOW / LIGHT SPECKS CANVAS + CONFETTI ENGINE
+       6. LAYERED BOKEH LIGHTS + CRYSTALLINE SNOWFLAKES + CONFETTI ENGINE
        --------------------------------------------------------------------- */
     const snowCanvas = document.getElementById('snowCanvas');
     const sCtx = snowCanvas.getContext('2d');
     let snowFlakes = [];
+    let bokehOrbs = [];
 
     function initSnowCanvas() {
       snowCanvas.width = window.innerWidth;
       snowCanvas.height = window.innerHeight;
-      const count = Math.min(55, Math.max(24, Math.floor(window.innerWidth / 28)));
+      const count = Math.min(64, Math.max(28, Math.floor(window.innerWidth / 22)));
       snowFlakes = Array.from({ length: count }, () => ({
         x: Math.random() * snowCanvas.width,
         y: Math.random() * snowCanvas.height,
-        r: 0.7 + Math.random() * 1.7,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: 0.18 + Math.random() * 0.42,
-        a: 0.12 + Math.random() * 0.34,
-        phase: Math.random() * Math.PI * 2
+        r: 0.8 + Math.random() * 2.1,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: 0.22 + Math.random() * 0.48,
+        a: 0.16 + Math.random() * 0.42,
+        phase: Math.random() * Math.PI * 2,
+        isCrystal: Math.random() < 0.28,
+        rot: Math.random() * Math.PI,
+        vRot: (Math.random() - 0.5) * 0.015,
+        tint: Math.random() < 0.35 ? '254, 240, 138' : '226, 232, 240'
       }));
+
+      const orbCount = Math.min(14, Math.max(7, Math.floor(window.innerWidth / 120)));
+      const orbColors = ['245, 158, 11', '16, 185, 129', '254, 240, 138', '56, 189, 248'];
+      bokehOrbs = Array.from({ length: orbCount }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: 18 + Math.random() * 44,
+        vx: (Math.random() - 0.5) * 0.16,
+        vy: -0.08 - Math.random() * 0.14,
+        baseA: 0.035 + Math.random() * 0.055,
+        phase: Math.random() * Math.PI * 2,
+        color: orbColors[Math.floor(Math.random() * orbColors.length)]
+      }));
+    }
+
+    function drawSnowCrystal(ctx, x, y, r, rot, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.strokeStyle = `rgba(${color}, ${alpha})`;
+      ctx.lineWidth = 0.9;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-r * 2.1, 0);
+        ctx.lineTo(r * 2.1, 0);
+        ctx.stroke();
+        ctx.rotate(Math.PI / 3);
+      }
+      ctx.restore();
     }
 
     function animateSnow() {
       sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+
+      // Soft floating bokeh orbs
+      bokehOrbs.forEach((o) => {
+        o.phase += 0.01;
+        o.x += o.vx + Math.sin(o.phase) * 0.1;
+        o.y += o.vy;
+        if (o.y < -o.r * 2) { o.y = snowCanvas.height + o.r; o.x = Math.random() * snowCanvas.width; }
+        if (o.x < -o.r * 2) o.x = snowCanvas.width + o.r;
+        if (o.x > snowCanvas.width + o.r * 2) o.x = -o.r;
+
+        const pulseA = o.baseA * (0.7 + 0.3 * Math.sin(o.phase * 1.4));
+        const grad = sCtx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+        grad.addColorStop(0, `rgba(${o.color}, ${pulseA})`);
+        grad.addColorStop(1, `rgba(${o.color}, 0)`);
+        sCtx.fillStyle = grad;
+        sCtx.beginPath();
+        sCtx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+        sCtx.fill();
+      });
+
+      // Snowflakes & twinkling crystals
       snowFlakes.forEach((f) => {
-        f.phase += 0.012;
-        f.x += f.vx + Math.sin(f.phase) * 0.14;
+        f.phase += 0.014;
+        f.rot += f.vRot;
+        f.x += f.vx + Math.sin(f.phase) * 0.16;
         f.y += f.vy;
 
-        if (f.y > snowCanvas.height + 6) {
-          f.y = -6;
+        if (f.y > snowCanvas.height + 8) {
+          f.y = -8;
           f.x = Math.random() * snowCanvas.width;
         }
-        if (f.x < -6) f.x = snowCanvas.width + 6;
-        if (f.x > snowCanvas.width + 6) f.x = -6;
+        if (f.x < -8) f.x = snowCanvas.width + 8;
+        if (f.x > snowCanvas.width + 8) f.x = -8;
 
-        sCtx.beginPath();
-        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        sCtx.fillStyle = `rgba(226, 232, 240, ${f.a})`;
-        sCtx.fill();
+        const twinkle = f.a * (0.72 + 0.28 * Math.sin(f.phase * 2));
+        if (f.isCrystal) {
+          drawSnowCrystal(sCtx, f.x, f.y, f.r, f.rot, f.tint, twinkle);
+        } else {
+          sCtx.beginPath();
+          sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sCtx.fillStyle = `rgba(${f.tint}, ${twinkle})`;
+          sCtx.fill();
+        }
       });
       requestAnimationFrame(animateSnow);
     }
@@ -1433,7 +1672,7 @@
       resizeConfettiCanvas();
       const palette = isGolden
         ? ['#FEF08A', '#F59E0B', '#FDE68A', '#FFFFFF', '#FBBF24']
-        : ['#38BDF8', '#6366F1', '#E2E8F0', '#7DD3FC', '#A5B4FC'];
+        : ['#FEF08A', '#10B981', '#F59E0B', '#E2E8F0', '#34D399'];
 
       const cx = confettiCanvas.width / 2;
       const cy = confettiCanvas.height * 0.45;
@@ -1779,6 +2018,7 @@
       state.isSpinning = true;
       els.spinBtn.disabled = true;
       els.backFromDrawBtn.disabled = true;
+      els.rouletteViewport.classList.add('is-spinning');
 
       let record;
       try {
@@ -1861,6 +2101,7 @@
 
           setTimeout(() => {
             state.isSpinning = false;
+            els.rouletteViewport.classList.remove('is-spinning');
             showRevealCard(record);
           }, 850);
         }
@@ -1894,6 +2135,13 @@
         els.revealSubtitle.textContent = 'Таны сугалсан хүн';
         els.revealSubtitle.className = 'text-xs sm:text-sm font-medium text-slate-300 mb-3';
         els.revealTargetName.className = 'font-display text-3xl sm:text-4xl font-bold text-white leading-tight break-words';
+      }
+
+      const burstEl = document.getElementById('revealBurstRing');
+      if (burstEl) {
+        burstEl.className = '';
+        void burstEl.offsetWidth;
+        burstEl.className = 'reveal-burst-ring';
       }
 
       switchView('reveal');
@@ -2155,7 +2403,23 @@
         if (!state.isSpinning) switchView('login');
       });
 
-      // Step 4: Reveal
+      // Step 4: Reveal + Interactive 3D Tilt & Holographic Foil Glare
+      els.revealCard.addEventListener('pointermove', (e) => {
+        const rect = els.revealCard.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const rx = (0.5 - py) * 11;
+        const ry = (px - 0.5) * 11;
+        els.revealCard.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+        els.revealCard.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+        els.revealCard.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+        els.revealCard.style.setProperty('--glare', '1');
+      });
+      els.revealCard.addEventListener('pointerleave', () => {
+        els.revealCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        els.revealCard.style.setProperty('--glare', '0');
+      });
+
       els.revealPinPeekBtn.addEventListener('click', () => {
         if (!state.activeRecord) return;
         state.revealPinVisible = !state.revealPinVisible;
