@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>МОНИТА 2026</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Unbounded & Onest (Full Cyrillic Support) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Unbounded', 'sans-serif'],
+            sans: ['Onest', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#070B14',
+            ice: '#38BDF8',
+            indigoSoft: '#6366F1',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       AURORA SILK / FROSTED TWILIGHT — ORIGINAL DESIGN SYSTEM
+       ===================================================================== */
+    :root {
+      --bg-base: #070B14;
+      --glass-bg: rgba(255, 255, 255, 0.055);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --accent-ice: #38BDF8;
+      --accent-indigo: #6366F1;
+      --gold-1: #FEF08A;
+      --gold-2: #F59E0B;
+      --gold-3: #FDE68A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      color: #F1F5F9;
+      font-family: 'Onest', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------------------------------------------------------------------
+       LIVING ORGANIC AURORA MESH GRADIENT BACKGROUND
+       --------------------------------------------------------------------- */
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, #0D162B 0%, #070B14 68%);
+    }
+
+    .aurora-blob {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      will-change: transform;
+      mix-blend-mode: screen;
+    }
+
+    /* Deep Sapphire (#1D4ED8 / 25%) */
+    .blob-sapphire {
+      width: 58vw;
+      height: 58vw;
+      max-width: 720px;
+      max-height: 720px;
+      top: -18%;
+      left: -12%;
+      background: radial-gradient(circle, rgba(29, 78, 216, 0.28) 0%, rgba(29, 78, 216, 0) 72%);
+      animation: driftSapphire 24s ease-in-out infinite alternate;
+    }
+
+    /* Glacier Teal (#0891B2 / 20%) */
+    .blob-teal {
+      width: 52vw;
+      height: 52vw;
+      max-width: 660px;
+      max-height: 660px;
+      top: 12%;
+      right: -14%;
+      background: radial-gradient(circle, rgba(8, 145, 178, 0.22) 0%, rgba(8, 145, 178, 0) 72%);
+      animation: driftTeal 28s ease-in-out infinite alternate;
+    }
+
+    /* Twilight Indigo (#4338CA / 25%) */
+    .blob-indigo {
+      width: 60vw;
+      height: 60vw;
+      max-width: 760px;
+      max-height: 760px;
+      bottom: -22%;
+      left: 16%;
+      background: radial-gradient(circle, rgba(67, 56, 202, 0.25) 0%, rgba(67, 56, 202, 0) 72%);
+      animation: driftIndigo 26s ease-in-out infinite alternate;
+    }
+
+    /* Delicate Muted Rose-Pearl (#9D174D / 12%) */
+    .blob-rose {
+      width: 44vw;
+      height: 44vw;
+      max-width: 540px;
+      max-height: 540px;
+      top: 42%;
+      left: -10%;
+      background: radial-gradient(circle, rgba(157, 23, 77, 0.14) 0%, rgba(157, 23, 77, 0) 72%);
+      animation: driftRose 30s ease-in-out infinite alternate;
+    }
+
+    @keyframes driftSapphire {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(7%, 9%) scale(1.12); }
+    }
+    @keyframes driftTeal {
+      0%   { transform: translate(0, 0) scale(1.04); }
+      100% { transform: translate(-8%, 10%) scale(0.95); }
+    }
+    @keyframes driftIndigo {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-6%, -10%) scale(1.1); }
+    }
+    @keyframes driftRose {
+      0%   { transform: translate(0, 0) scale(0.95); }
+      100% { transform: translate(12%, -8%) scale(1.08); }
+    }
+
+    /* ---------------------------------------------------------------------
+       REFINED FROSTED GLASSMORPHISM SURFACES
+       --------------------------------------------------------------------- */
+    .frosted-card {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+        0 24px 64px -20px rgba(0, 0, 0, 0.65);
+    }
+
+    .frosted-tile {
+      background: rgba(255, 255, 255, 0.045);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+    }
+
+    /* Primary Silky Ice-Blue to Soft-Indigo Button */
+    .btn-aurora {
+      background: linear-gradient(135deg, #38BDF8 0%, #6366F1 100%);
+      color: #FFFFFF;
+      font-weight: 600;
+      border-radius: 16px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 10px 28px -8px rgba(56, 189, 248, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    }
+    .btn-aurora:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        0 14px 34px -6px rgba(99, 102, 241, 0.55);
+      transform: translateY(-1px);
+    }
+    .btn-aurora:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+    .btn-aurora:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      color: #CBD5E1;
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+    }
+
+    /* ---------------------------------------------------------------------
+       4-DIGIT SLEEK PIN BOXES
+       --------------------------------------------------------------------- */
+    .pin-box {
+      width: 56px;
+      height: 64px;
+      text-align: center;
+      font-family: 'Unbounded', monospace;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #F8FAFC;
+      background: rgba(7, 11, 20, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .pin-box:focus {
+      border-color: #38BDF8;
+      background: rgba(56, 189, 248, 0.08);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+    }
+    @media (max-width: 390px) {
+      .pin-box { width: 48px; height: 58px; font-size: 1.2rem; }
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Smooth View Reveal */
+    .view-fade {
+      animation: viewFade 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(8px) scale(0.992); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ---------------------------------------------------------------------
+       SILKY KINETIC HORIZONTAL ROULETTE
+       --------------------------------------------------------------------- */
+    .roulette-shell {
+      position: relative;
+      overflow: hidden;
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      box-shadow: inset 0 2px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .roulette-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        #080D18 0%,
+        rgba(8, 13, 24, 0.85) 14%,
+        rgba(8, 13, 24, 0) 32%,
+        rgba(8, 13, 24, 0) 68%,
+        rgba(8, 13, 24, 0.85) 86%,
+        #080D18 100%
+      );
+    }
+
+    .roulette-pointer-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #38BDF8 0%, #818CF8 50%, #38BDF8 100%);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+      z-index: 25;
+      pointer-events: none;
+      transition: box-shadow 0.08s ease;
+    }
+    .roulette-pointer-line.is-gold {
+      background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 50%, #FDE68A 100%);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.9);
+    }
+    .roulette-pointer-line.tick-pulse {
+      box-shadow: 0 0 22px #FFFFFF, 0 0 32px rgba(56, 189, 248, 0.95);
+    }
+
+    .pointer-cap-top, .pointer-cap-bot {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 7px;
+      z-index: 26;
+      pointer-events: none;
+    }
+    .pointer-cap-top {
+      top: 0;
+      background: #38BDF8;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+    .pointer-cap-bot {
+      bottom: 0;
+      background: #6366F1;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+
+    .roulette-track {
+      display: flex;
+      align-items: center;
+      padding: 24px 0;
+      will-change: transform;
+    }
+
+    .roulette-card {
+      flex: 0 0 auto;
+      width: 174px;
+      height: 98px;
+      margin-right: 10px;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      user-select: none;
+      transition: transform 0.28s ease, border-color 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
+    }
+    .roulette-card.is-winner {
+      border-color: rgba(56, 189, 248, 0.85);
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.22));
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+      transform: scale(1.05);
+      z-index: 12;
+    }
+    .roulette-card.is-winner-gold {
+      border-color: #FDE68A;
+      background: linear-gradient(145deg, rgba(254, 240, 138, 0.26), rgba(245, 158, 11, 0.28));
+      box-shadow: 0 0 34px rgba(245, 158, 11, 0.5);
+      transform: scale(1.06);
+      z-index: 12;
+    }
+    @media (max-width: 640px) {
+      .roulette-card { width: 150px; height: 90px; margin-right: 8px; }
+    }
+
+    /* ---------------------------------------------------------------------
+       REVEAL CARD (NORMAL AURORA + LIQUID CHAMPAGNE-GOLD EDITION)
+       --------------------------------------------------------------------- */
+    .reveal-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.65) 100%);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 28px 70px -18px rgba(0, 0, 0, 0.72),
+        0 0 42px -12px rgba(56, 189, 248, 0.28);
+      transition: all 0.35s ease;
+    }
+
+    /* Liquid Champagne-Gold Shimmering Card for АЛТАН МОНИТА */
+    .reveal-card.is-golden {
+      background: linear-gradient(155deg, rgba(254, 240, 138, 0.14) 0%, rgba(245, 158, 11, 0.12) 45%, rgba(20, 14, 6, 0.82) 100%);
+      border: 1.5px solid rgba(253, 230, 138, 0.65);
+      box-shadow:
+        inset 0 1px 0 rgba(254, 240, 138, 0.55),
+        0 28px 75px -15px rgba(0, 0, 0, 0.8),
+        0 0 60px -10px rgba(245, 158, 11, 0.45);
+    }
+
+    .golden-shimmer-bar {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(254, 240, 138, 0.18) 45%,
+        rgba(255, 255, 255, 0.28) 50%,
+        rgba(245, 158, 11, 0.16) 55%,
+        transparent 80%
+      );
+      transform: translateX(-120%);
+      animation: goldShimmer 4.2s ease-in-out infinite;
+    }
+    @keyframes goldShimmer {
+      0%   { transform: translateX(-120%); }
+      55%  { transform: translateX(120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .text-liquid-gold {
+      background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 50%, #FDE68A 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .badge-liquid-gold {
+      background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 52%, #FDE68A 100%);
+      color: #1C1204;
+      box-shadow: 0 6px 24px -4px rgba(245, 158, 11, 0.55);
+    }
+
+    /* Privacy Mask in Admin Table */
+    .privacy-blur {
+      filter: blur(7px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+    .privacy-blur.is-clear {
+      filter: blur(0);
+      user-select: text;
+    }
+
+    /* Custom Scrollbar */
+    .sleek-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .sleek-scroll::-webkit-scrollbar-track { background: transparent; }
+    .sleek-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+  </style>
+</head>
+
+<body class="selection:bg-ice/30 selection:text-white">
+  <!-- Organic Living Aurora Background -->
+  <div class="aurora-layer" aria-hidden="true">
+    <div class="aurora-blob blob-sapphire"></div>
+    <div class="aurora-blob blob-teal"></div>
+    <div class="aurora-blob blob-indigo"></div>
+    <div class="aurora-blob blob-rose"></div>
+  </div>
+
+  <!-- Gentle Drifting Soft Snow / Light Specks Canvas -->
+  <canvas id="snowCanvas" class="fixed inset-0 z-[1] pointer-events-none w-full h-full"></canvas>
+
+  <!-- Confetti Burst Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 z-[80] pointer-events-none w-full h-full"></canvas>
+
+  <!-- Toast Notifications (Zero alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[95] flex flex-col gap-2 max-w-xs w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- Top Utility Bar -->
+  <header class="relative z-30 w-full max-w-xl mx-auto px-5 pt-5 flex items-center justify-between">
+    <div id="liveProgressPill" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 backdrop-blur-xl text-xs font-medium text-slate-300 flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+      <span>Сугалсан: <strong id="headerDrawnCount" class="text-white">0</strong> / 30</span>
+    </div>
+
+    <button
+      id="soundToggleBtn"
+      type="button"
+      aria-label="Дуу асаах эсвэл унтраах"
+      class="w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.11] border border-white/10 backdrop-blur-xl flex items-center justify-center text-slate-300 hover:text-white transition-all cursor-pointer"
+    >
+      <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+      </svg>
+      <svg id="soundOffIcon" class="w-4 h-4 hidden text-rose-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT CONTAINER
+       ===================================================================== -->
+  <main class="relative z-10 w-full max-w-xl mx-auto px-5 pt-7 pb-24 flex flex-col items-center">
+
+    <!-- HERO HEADER & LIVE COUNTDOWN -->
+    <section class="w-full max-w-md text-center mb-7">
+      <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-[0.06em] text-white mb-5">
+        МОНИТА
+      </h1>
+
+      <!-- Live Countdown Card -->
+      <div class="frosted-card p-4 sm:p-5">
+        <p class="text-xs font-medium text-slate-300 tracking-wide mb-3.5">
+          Зарлагдах өдөр • 12 сарын 7 (Даваа)
+        </p>
+
+        <!-- 4 Glass Digit Tiles -->
+        <div id="countdownGrid" class="grid grid-cols-4 gap-2 sm:gap-3">
+          <div class="frosted-tile py-3 px-1">
+            <div id="cdDays" class="font-display text-xl sm:text-2xl font-bold text-white leading-none">00</div>
+            <div class="text-[10px] font-semibold tracking-wider text-slate-400 mt-1.5">ӨДӨР</div>
+          </div>
+          <div class="frosted-tile py-3 px-1">
+            <div id="cdHours" class="font-display text-xl sm:text-2xl font-bold text-white leading-none">00</div>
+            <div class="text-[10px] font-semibold tracking-wider text-slate-400 mt-1.5">ЦАГ</div>
+          </div>
+          <div class="frosted-tile py-3 px-1">
+            <div id="cdMins" class="font-display text-xl sm:text-2xl font-bold text-white leading-none">00</div>
+            <div class="text-[10px] font-semibold tracking-wider text-slate-400 mt-1.5">МИН</div>
+          </div>
+          <div class="frosted-tile py-3 px-1">
+            <div id="cdSecs" class="font-display text-xl sm:text-2xl font-bold text-sky-300 leading-none">00</div>
+            <div class="text-[10px] font-semibold tracking-wider text-slate-400 mt-1.5">СЕК</div>
+          </div>
+        </div>
+
+        <!-- Zero-State Reveal Day Banner -->
+        <div id="countdownDoneBanner" class="hidden py-2.5 px-4 rounded-2xl bg-sky-400/15 border border-sky-300/30 text-sm font-semibold text-sky-200">
+          Өнөөдөр Монита зарлагдах өдөр!
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         INTERACTIVE FLOW STEPS
+         ================================================================= -->
+    <div class="w-full max-w-md">
+
+      <!-- STEP 1: NAME INPUT (STRICT MONGOLIAN CYRILLIC + AUTOCOMPLETE) -->
+      <section id="viewLogin" class="frosted-card p-6 sm:p-7 view-fade">
+        <label for="nameInput" class="block text-sm font-semibold text-slate-200 mb-2.5">
+          Нэр оруулах
+        </label>
+
+        <div class="relative mb-2.5">
+          <input
+            id="nameInput"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Жишээ: Бүрэндүүрэн"
+            class="w-full bg-[#070B14]/65 border border-white/15 focus:border-sky-400 rounded-2xl px-4 py-3.5 pr-11 text-base text-white placeholder-slate-500 outline-none transition-all focus:ring-4 focus:ring-sky-400/15"
+          />
+          <button
+            id="toggleRosterBtn"
+            type="button"
+            aria-label="Бүх нэрс харах"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-sky-300 transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Inline Cyrillic Warning -->
+        <p id="cyrillicError" class="hidden text-xs font-medium text-rose-400 mb-3">
+          Зөвхөн Монгол кирилл үсгээр нэрээ бичнэ үү
+        </p>
+
+        <!-- Autocomplete Suggestion List -->
+        <div
+          id="suggestionList"
+          class="hidden mb-4 max-h-48 overflow-y-auto sleek-scroll rounded-2xl bg-[#070B14]/75 border border-white/10 divide-y divide-white/[0.06]"
+        >
+          <!-- Populated via JS -->
+        </div>
+
+        <button
+          id="loginContinueBtn"
+          type="button"
+          class="btn-aurora w-full py-3.5 px-5 text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer mt-2"
+        >
+          <span>Үргэлжлүүлэх</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- STEP 2A: FIRST TIME — CREATE 4-DIGIT PIN -->
+      <section id="viewCreatePin" class="hidden frosted-card p-6 sm:p-7 view-fade">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <span class="text-xs font-medium text-sky-300 block">Шинэ оролцогч</span>
+            <h2 id="createPinName" class="font-display text-lg font-bold text-white mt-0.5"></h2>
+          </div>
+          <button id="toggleCreatePinVisBtn" type="button" class="text-xs font-medium text-slate-300 hover:text-white px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 cursor-pointer">
+            Харах
+          </button>
+        </div>
+
+        <div class="text-center mb-5">
+          <p class="text-sm font-semibold text-white">4 оронтой нууц код зохиох</p>
+          <p class="text-xs text-slate-400 mt-1">Дараа нь өөрийн сугалсан хүнээ харахад хэрэглэнэ.</p>
+        </div>
+
+        <div id="createPinGroup" class="flex items-center justify-center gap-3 mb-4">
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box create-pin-box" aria-label="Код 1" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box create-pin-box" aria-label="Код 2" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box create-pin-box" aria-label="Код 3" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box create-pin-box" aria-label="Код 4" />
+        </div>
+
+        <p id="createPinError" class="hidden text-center text-xs font-medium text-rose-400 mb-3">
+          4 оронтой тоо бүрэн оруулна уу
+        </p>
+
+        <div class="flex flex-col gap-2.5 mt-5">
+          <button id="confirmCreatePinBtn" type="button" class="btn-aurora w-full py-3.5 text-sm cursor-pointer">
+            Үргэлжлүүлэх
+          </button>
+          <button id="backFromCreatePinBtn" type="button" class="btn-ghost w-full py-2.5 text-xs font-medium cursor-pointer">
+            Буцах
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 2B: RETURNING — VERIFY 4-DIGIT PIN -->
+      <section id="viewVerifyPin" class="hidden frosted-card p-6 sm:p-7 view-fade">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <span class="text-xs font-medium text-emerald-300 block">Сугалсан</span>
+            <h2 id="verifyPinName" class="font-display text-lg font-bold text-white mt-0.5"></h2>
+          </div>
+          <button id="toggleVerifyPinVisBtn" type="button" class="text-xs font-medium text-slate-300 hover:text-white px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 cursor-pointer">
+            Харах
+          </button>
+        </div>
+
+        <p class="text-sm font-semibold text-white text-center mb-5">
+          Нууц кодоо оруулна уу
+        </p>
+
+        <div id="verifyPinGroup" class="flex items-center justify-center gap-3 mb-4">
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box verify-pin-box" aria-label="Код 1" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box verify-pin-box" aria-label="Код 2" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box verify-pin-box" aria-label="Код 3" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box verify-pin-box" aria-label="Код 4" />
+        </div>
+
+        <p id="verifyPinError" class="hidden text-center text-xs font-medium text-rose-400 mb-3">
+          Нууц код буруу байна
+        </p>
+
+        <div class="flex flex-col gap-2.5 mt-5">
+          <button id="confirmVerifyPinBtn" type="button" class="btn-aurora w-full py-3.5 text-sm cursor-pointer">
+            Харах
+          </button>
+          <button id="backFromVerifyPinBtn" type="button" class="btn-ghost w-full py-2.5 text-xs font-medium cursor-pointer">
+            Буцах
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 3: KINETIC ROULETTE -->
+      <section id="viewDraw" class="hidden frosted-card p-5 sm:p-7 view-fade">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="drawStudentName" class="font-display text-base sm:text-lg font-bold text-white truncate"></h2>
+          <span id="drawStudentMeta" class="text-xs font-medium px-2.5 py-1 rounded-full bg-white/[0.07] text-slate-300"></span>
+        </div>
+
+        <!-- Horizontal Roulette Strip -->
+        <div id="rouletteViewport" class="roulette-shell mb-6">
+          <div class="pointer-cap-top"></div>
+          <div id="roulettePointer" class="roulette-pointer-line"></div>
+          <div class="pointer-cap-bot"></div>
+          <div class="roulette-vignette"></div>
+          <div id="rouletteTrack" class="roulette-track">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <button id="spinBtn" type="button" class="btn-aurora w-full py-4 text-sm sm:text-base cursor-pointer">
+            Сугалаа эхлүүлэх
+          </button>
+          <button id="backFromDrawBtn" type="button" class="btn-ghost w-full py-2.5 text-xs font-medium cursor-pointer">
+            Буцах
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 4: REVEAL CARD (NORMAL + LIQUID-GOLD АЛТАН МОНИТА) -->
+      <section id="viewReveal" class="hidden view-fade">
+        <div id="revealCard" class="reveal-card p-7 sm:p-9 text-center">
+          <div id="goldenShimmer" class="hidden golden-shimmer-bar"></div>
+
+          <!-- Top Meta Row -->
+          <div class="relative z-10 flex items-center justify-between mb-6 pb-4 border-b border-white/10">
+            <span id="revealDrawerLabel" class="text-xs font-medium text-slate-300"></span>
+            <button id="revealPinPeekBtn" type="button" class="text-xs font-medium text-sky-300 hover:text-white cursor-pointer">
+              ПИН: <span id="revealPinText">••••</span>
+            </button>
+          </div>
+
+          <!-- Golden Monita Pill Badge (Shown only when isGoldenMonita) -->
+          <div id="goldenBadgeWrap" class="hidden relative z-10 mb-4 flex justify-center">
+            <span class="badge-liquid-gold px-4 py-1.5 rounded-full font-display text-xs font-bold tracking-wider">
+              АЛТАН МОНИТА ✨
+            </span>
+          </div>
+
+          <!-- Center Result -->
+          <div class="relative z-10 py-4">
+            <p id="revealSubtitle" class="text-xs sm:text-sm font-medium text-slate-300 mb-3">
+              Таны сугалсан хүн
+            </p>
+            <h2
+              id="revealTargetName"
+              class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight break-words"
+            ></h2>
+            <div class="mt-4 flex justify-center">
+              <span
+                id="revealTargetGender"
+                class="px-3.5 py-1 rounded-full text-xs font-medium bg-white/[0.08] border border-white/15 text-slate-200"
+              ></span>
+            </div>
+          </div>
+
+          <div class="relative z-10 mt-7 pt-5 border-t border-white/10">
+            <button id="exitRevealBtn" type="button" class="btn-ghost w-full py-3 text-sm font-medium cursor-pointer">
+              Гарах
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Discreet Bottom-Right Admin Lock Icon -->
+  <button
+    id="adminLockBtn"
+    type="button"
+    title="Админ"
+    aria-label="Админ самбар"
+    class="fixed bottom-4 right-4 z-40 w-9 h-9 rounded-full bg-white/[0.04] hover:bg-white/[0.12] border border-white/10 text-slate-500 hover:text-sky-300 flex items-center justify-center transition-all cursor-pointer"
+  >
+    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+    </svg>
+  </button>
+
+  <!-- =====================================================================
+       ADMIN PASSWORD GATE MODAL
+       ===================================================================== -->
+  <div id="adminGateModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md" role="dialog" aria-modal="true">
+    <div class="w-full max-w-xs frosted-card p-6 view-fade">
+      <h3 class="font-display text-base font-bold text-white mb-4">Админ нэвтрэх</h3>
+      <input
+        id="adminPassInput"
+        type="password"
+        placeholder="Нууц үг"
+        class="w-full bg-[#070B14]/75 border border-white/15 focus:border-sky-400 rounded-xl px-4 py-3 text-sm text-white outline-none mb-2"
+      />
+      <p id="adminPassError" class="hidden text-xs text-rose-400 mb-3">Нууц үг буруу байна</p>
+      <div class="flex gap-2 mt-4">
+        <button id="closeAdminGateBtn" type="button" class="btn-ghost flex-1 py-2.5 text-xs cursor-pointer">Хаах</button>
+        <button id="submitAdminGateBtn" type="button" class="btn-aurora flex-1 py-2.5 text-xs cursor-pointer">Нэвтрэх</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ADMIN CONTROL PANEL MODAL (STATS + GOLDEN TOGGLE + SHEETS + CSV)
+       ===================================================================== -->
+  <div id="adminPanelModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md" role="dialog" aria-modal="true">
+    <div class="w-full max-w-5xl max-h-[90vh] flex flex-col frosted-card overflow-hidden view-fade">
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-white/10 bg-white/[0.02]">
+        <div class="flex items-center gap-3">
+          <h3 class="font-display text-base sm:text-lg font-bold text-white">Админ хяналт</h3>
+          <span id="adminHeaderBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-400/15 text-sky-300 border border-sky-400/25">
+            0 / 30
+          </span>
+        </div>
+        <button id="closeAdminPanelBtn" type="button" aria-label="Хаах" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Summary Stats + Golden Monita Toggle -->
+      <div class="px-5 sm:px-7 py-3.5 bg-white/[0.02] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-300">
+          <span>Нийт: <strong class="text-white">30</strong></span>
+          <span>Сугалсан: <strong id="statDrawn" class="text-sky-300">0</strong></span>
+          <span>Үлдсэн: <strong id="statPending" class="text-slate-200">30</strong></span>
+          <span>Эр/Эм хос: <strong id="statCrossPair" class="text-indigo-300">0</strong></span>
+          <span>Алтан Монита: <strong id="statGolden" class="text-amber-300">0</strong></span>
+        </div>
+
+        <!-- Toggle: Алтан Монита зөвшөөрөх -->
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+          <span class="text-xs font-medium text-amber-200">Алтан Монита зөвшөөрөх</span>
+          <input id="goldenToggleCheckbox" type="checkbox" checked class="sr-only peer" />
+          <div class="relative w-10 h-5 rounded-full bg-white/15 peer-checked:bg-amber-400 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"></div>
+        </label>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex items-center gap-2 px-5 sm:px-7 pt-2 border-b border-white/10 overflow-x-auto">
+        <button type="button" data-tab="roster" class="admin-tab px-3.5 py-2.5 text-xs font-semibold border-b-2 border-sky-400 text-white whitespace-nowrap cursor-pointer">
+          Жагсаалт (30)
+        </button>
+        <button type="button" data-tab="sheets" class="admin-tab px-3.5 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap cursor-pointer">
+          Google Sheets холбох
+        </button>
+        <button type="button" data-tab="settings" class="admin-tab px-3.5 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap cursor-pointer">
+          Тохиргоо
+        </button>
+      </div>
+
+      <!-- Modal Scroll Body -->
+      <div class="flex-1 overflow-y-auto sleek-scroll p-5 sm:p-7">
+
+        <!-- TAB 1: ROSTER TABLE -->
+        <div id="tabRoster">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-white/[0.05] border border-white/10 p-0.5 text-xs">
+                <button type="button" data-filter="all" class="filter-pill px-3 py-1.5 rounded-lg bg-white text-slate-950 font-semibold cursor-pointer">Бүгд</button>
+                <button type="button" data-filter="drawn" class="filter-pill px-3 py-1.5 rounded-lg text-slate-300 hover:text-white cursor-pointer">Сугалсан</button>
+                <button type="button" data-filter="pending" class="filter-pill px-3 py-1.5 rounded-lg text-slate-300 hover:text-white cursor-pointer">Үлдсэн</button>
+              </div>
+              <input
+                id="adminSearchInput"
+                type="text"
+                placeholder="Нэр хайх..."
+                class="bg-white/[0.05] border border-white/10 focus:border-sky-400 rounded-xl px-3.5 py-1.5 text-xs text-white placeholder-slate-500 outline-none w-36 sm:w-44"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="togglePrivacyBtn" type="button" class="btn-ghost px-3.5 py-1.5 text-xs cursor-pointer">
+                Нэрс харах
+              </button>
+              <button id="exportCsvBtn" type="button" class="btn-aurora px-4 py-1.5 text-xs cursor-pointer">
+                Excel (.csv) татах
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Single Row Reset Confirmation -->
+          <div id="singleResetConfirm" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-500/15 border border-rose-400/35 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-white">
+              <strong id="singleResetStudentName" class="text-rose-300"></strong> сурагчийн сугалаа болон ПИН кодыг тэглэх үү?
+            </span>
+            <div class="flex gap-2">
+              <button id="cancelSingleResetBtn" type="button" class="btn-ghost px-3 py-1.5 text-xs cursor-pointer">Болих</button>
+              <button id="doSingleResetBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold cursor-pointer">Тэглэх</button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-white/10 bg-[#070B14]/60 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-white/10 bg-white/[0.03] text-[11px] uppercase tracking-wider text-slate-400">
+                    <th class="py-3 px-3">#</th>
+                    <th class="py-3 px-3">Нэр</th>
+                    <th class="py-3 px-3">Хүйс</th>
+                    <th class="py-3 px-3">Төлөв</th>
+                    <th class="py-3 px-3">Сугалсан хүн</th>
+                    <th class="py-3 px-3">ПИН</th>
+                    <th class="py-3 px-3">Цаг</th>
+                    <th class="py-3 px-3 text-right">Үйлдэл</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTableBody" class="divide-y divide-white/[0.06] text-xs sm:text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: GOOGLE SHEETS LIVE SYNC -->
+        <div id="tabSheets" class="hidden space-y-5">
+          <div class="p-5 rounded-2xl border border-white/10 bg-white/[0.03]">
+            <label for="webhookUrlInput" class="block text-xs font-semibold text-sky-300 mb-2">
+              Google Apps Script Web App URL
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="webhookUrlInput"
+                type="url"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                class="flex-1 bg-[#070B14]/75 border border-white/15 focus:border-sky-400 rounded-xl px-4 py-2.5 text-xs text-white outline-none"
+              />
+              <button id="saveWebhookBtn" type="button" class="btn-aurora px-5 py-2.5 text-xs cursor-pointer">
+                Хадгалах
+              </button>
+              <button id="testWebhookBtn" type="button" class="btn-ghost px-4 py-2.5 text-xs cursor-pointer">
+                Тест илгээх
+              </button>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl border border-white/10 bg-white/[0.03]">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-white">Google Apps Script код</span>
+              <button id="copyScriptBtn" type="button" class="btn-ghost px-3 py-1 text-xs cursor-pointer">
+                Код хуулах
+              </button>
+            </div>
+            <pre id="appsScriptCode" class="p-4 rounded-xl bg-[#05080F] border border-white/10 text-sky-200/90 font-mono text-[11px] overflow-x-auto leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var d = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Цаг", "Оролцогч", "Хүйс", "Сугалсан хүн", "Хүлээн авагч хүйс", "Алтан Монита", "ПИН"]);
+  }
+  sheet.appendRow([d.timestamp, d.drawer, d.drawerGender, d.target, d.targetGender, d.isGoldenMonita ? "Тийм" : "Үгүй", d.pin]);
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+            <ol class="mt-4 space-y-1.5 text-xs text-slate-300 list-decimal list-inside">
+              <li>Google Sheets нээгээд <strong class="text-white">Extensions → Apps Script</strong> цэс рүү орж кодыг хуулна.</li>
+              <li><strong class="text-white">Deploy → New deployment → Web app</strong> сонгоод <strong class="text-white">Anyone</strong> болгож байршуулна.</li>
+              <li>Үүссэн Web App URL-аа дээрх талбарт хадгалахад шинэ сугалаа бүр Google Sheets рүү шууд бичигдэнэ.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- TAB 3: SETTINGS -->
+        <div id="tabSettings" class="hidden space-y-5">
+          <div class="p-5 rounded-2xl border border-white/10 bg-white/[0.03]">
+            <label for="newAdminPassInput" class="block text-xs font-semibold text-slate-200 mb-2">
+              Админ нууц үг солих
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2.5 max-w-md">
+              <input
+                id="newAdminPassInput"
+                type="password"
+                placeholder="Шинэ нууц үг (4+ тэмдэгт)"
+                class="flex-1 bg-[#070B14]/75 border border-white/15 focus:border-sky-400 rounded-xl px-4 py-2.5 text-xs text-white outline-none"
+              />
+              <button id="saveNewPassBtn" type="button" class="btn-aurora px-5 py-2.5 text-xs cursor-pointer">
+                Солих
+              </button>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl border border-rose-400/30 bg-rose-500/10">
+            <h4 class="text-sm font-semibold text-rose-300 mb-1">Бүгдийг тэглэх</h4>
+            <p class="text-xs text-slate-300 mb-4">Бүх 30 сурагчийн сугалаа болон ПИН код бүрмөсөн устгагдана.</p>
+            <button id="askResetAllBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold cursor-pointer">
+              Бүгдийг тэглэх
+            </button>
+
+            <div id="confirmResetAllBox" class="hidden mt-4 p-3.5 rounded-2xl bg-[#070B14]/90 border border-rose-400/45 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs font-medium text-white">Бүх сугалааг устгахдаа итгэлтэй байна уу?</span>
+              <div class="flex gap-2">
+                <button id="cancelResetAllBtn" type="button" class="btn-ghost px-3 py-1.5 text-xs cursor-pointer">Болих</button>
+                <button id="doResetAllBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold cursor-pointer">Тийм, устгах</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION ENGINE (FIREBASE + CROSS-GENDER / GOLDEN MONITA + VFX)
+       ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithCustomToken,
+      signInAnonymously
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      deleteDoc,
+      collection,
+      onSnapshot,
+      getDocs,
+      runTransaction,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* ---------------------------------------------------------------------
+       1. EXACT 30-STUDENT ROSTER (MALE: 1,5,7,13,16,19,20,21,25,26,27,30)
+       --------------------------------------------------------------------- */
+    const ROSTER = [
+      { id: 's01', num: 1,  name: 'Бүрэндүүрэн',   gender: 'M', genderLabel: 'Эрэгтэй' },
+      { id: 's02', num: 2,  name: 'Гүлдаурен',     gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's03', num: 3,  name: 'Энх-Учрал',     gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's04', num: 4,  name: 'Үлэмж',         gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's05', num: 5,  name: 'Өлзийт',        gender: 'M', genderLabel: 'Эрэгтэй' },
+      { id: 's06', num: 6,  name: 'Нарангэрэл',    gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's07', num: 7,  name: 'Мягмаржав',     gender: 'M', genderLabel: 'Эрэгтэй' },
+      { id: 's08', num: 8,  name: 'Цэлмэг',        gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's09', num: 9,  name: 'Энхжаргал',     gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's10', num: 10, name: 'Даариймаа',     gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's11', num: 11, name: 'Алтангадас',    gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's12', num: 12, name: 'Долгор',        gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's13', num: 13, name: 'Өлзийт-Эрдэнэ', gender: 'M', genderLabel: 'Эрэгтэй' },
+      { id: 's14', num: 14, name: 'Болортамир',    gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's15', num: 15, name: 'Хишигсүрэн',    gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's16', num: 16, name: 'Золбоо',        gender: 'M', genderLabel: 'Эрэгтэй' },
+      { id: 's17', num: 17, name: 'Дунгармаа',     gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's18', num: 18, name: 'Эрдэнэчимэг',   gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's19', num: 19, name: 'Асралт',        gender: 'M', genderLabel: 'Эрэгтэй' },
+      { id: 's20', num: 20, name: 'Энххүслэн',     gender: 'M', genderLabel: 'Эрэгтэй' },
+      { id: 's21', num: 21, name: 'Даваадорж',     gender: 'M', genderLabel: 'Эрэгтэй' },
+      { id: 's22', num: 22, name: 'Оюундарь',      gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's23', num: 23, name: 'Анужин',        gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's24', num: 24, name: 'Чинболор',      gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's25', num: 25, name: 'Золбаяр',       gender: 'M', genderLabel: 'Эрэгтэй' },
+      { id: 's26', num: 26, name: 'Жаргал-Эрдэнэ', gender: 'M', genderLabel: 'Эрэгтэй' },
+      { id: 's27', num: 27, name: 'Цог--Эрдэнэ',   gender: 'M', genderLabel: 'Эрэгтэй' },
+      { id: 's28', num: 28, name: 'Энх-Жаргал',    gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's29', num: 29, name: 'Нандин-Эрдэнэ', gender: 'F', genderLabel: 'Эмэгтэй' },
+      { id: 's30', num: 30, name: 'Азжаргал',      gender: 'M', genderLabel: 'Эрэгтэй' }
+    ];
+
+    const CYRILLIC_ONLY_REGEX = /^[А-Яа-яӨөҮүЁё\-\s]*$/;
+
+    /**
+     * Normalizes repeated hyphens so both "Цог-Эрдэнэ" and "Цог--Эрдэнэ" match #27,
+     * while preserving single hyphen so "Энхжаргал" (#9) != "Энх-Жаргал" (#28).
+     */
+    function normalizeName(str) {
+      return str.trim().toLowerCase().replace(/--+/g, '-');
+    }
+
+    function findExactStudent(input) {
+      const target = normalizeName(input);
+      return ROSTER.find((s) => normalizeName(s.name) === target) || null;
+    }
+
+    /* ---------------------------------------------------------------------
+       2. LIVE COUNTDOWN (2026-12-07 09:00:00 +08:00 Ulaanbaatar)
+       --------------------------------------------------------------------- */
+    const REVEAL_TARGET_MS = new Date('2026-12-07T09:00:00+08:00').getTime();
+
+    function updateCountdown() {
+      const diff = REVEAL_TARGET_MS - Date.now();
+      if (diff <= 0) {
+        els.countdownGrid.classList.add('hidden');
+        els.countdownDoneBanner.classList.remove('hidden');
+        return;
+      }
+
+      const totalSecs = Math.floor(diff / 1000);
+      const days = Math.floor(totalSecs / 86400);
+      const hours = Math.floor((totalSecs % 86400) / 3600);
+      const mins = Math.floor((totalSecs % 3600) / 60);
+      const secs = totalSecs % 60;
+
+      const pad = (n) => String(n).padStart(2, '0');
+      els.cdDays.textContent = pad(days);
+      els.cdHours.textContent = pad(hours);
+      els.cdMins.textContent = pad(mins);
+      els.cdSecs.textContent = pad(secs);
+    }
+
+    /* ---------------------------------------------------------------------
+       3. STATE & FIREBASE FIRESTORE (STRICT RULES 1, 2, 3)
+       --------------------------------------------------------------------- */
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'monita-aurora-26';
+    let firebaseConfig = null;
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+      }
+    } catch (err) {
+      console.warn('Firebase config parse warning:', err);
+    }
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let drawsColRef = null;
+    let settingsDocRef = null;
+
+    const state = {
+      drawsById: {},
+      settings: {
+        adminPasscode: '2026',
+        webhookUrl: '',
+        allowGoldenMonita: true
+      },
+      selectedStudent: null,
+      pendingPin: '',
+      activeRecord: null,
+      revealPinVisible: false,
+      isSpinning: false,
+      muted: false,
+      rosterOpen: false,
+      adminPrivacyClear: false,
+      adminFilter: 'all',
+      adminSearch: '',
+      pendingResetId: null
+    };
+
+    /** Normalize legacy or new record field names safely */
+    function normalizeRecord(raw) {
+      const drawer = raw.drawer || raw.giver || '';
+      const target = raw.target || raw.receiver || '';
+      const drawerId = raw.drawerId || raw.giverId || '';
+      const targetId = raw.targetId || raw.receiverId || '';
+      const isGolden = typeof raw.isGoldenMonita === 'boolean'
+        ? raw.isGoldenMonita
+        : Boolean(drawerId && targetId && drawerId === targetId);
+      return {
+        drawerId,
+        drawer,
+        drawerGender: raw.drawerGender || raw.giverGender || '',
+        targetId,
+        target,
+        targetGender: raw.targetGender || raw.receiverGender || '',
+        pin: String(raw.pin || ''),
+        isGoldenMonita: isGolden,
+        timestamp: raw.timestamp || ''
+      };
+    }
+
+    async function initFirebase() {
+      if (!firebaseConfig) {
+        updateStatsUI();
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Rule 3: Authenticate before any Firestore access
+        const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        if (token) {
+          await signInWithCustomToken(auth, token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        // Rule 1: Strict public data paths
+        drawsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'monita_draws');
+        settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'monita_settings', 'config');
+
+        // Rule 2: Simple collection listener without compound queries
+        onSnapshot(
+          drawsColRef,
+          (snap) => {
+            const map = {};
+            snap.forEach((d) => { map[d.id] = normalizeRecord(d.data()); });
+            state.drawsById = map;
+            updateStatsUI();
+          },
+          (err) => {
+            console.error('Firestore draws listener error:', err);
+            showToast('Өгөгдөл шинэчлэхэд алдаа гарлаа', 'error');
+          }
+        );
+
+        onSnapshot(
+          settingsDocRef,
+          (snap) => {
+            if (snap.exists()) {
+              const d = snap.data();
+              state.settings.adminPasscode = d.adminPasscode || '2026';
+              state.settings.webhookUrl = d.webhookUrl || '';
+              state.settings.allowGoldenMonita = typeof d.allowGoldenMonita === 'boolean' ? d.allowGoldenMonita : true;
+              if (els.goldenToggleCheckbox) {
+                els.goldenToggleCheckbox.checked = state.settings.allowGoldenMonita;
+              }
+              if (els.webhookUrlInput && document.activeElement !== els.webhookUrlInput) {
+                els.webhookUrlInput.value = state.settings.webhookUrl;
+              }
+            }
+          },
+          (err) => console.error('Firestore settings listener error:', err)
+        );
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        updateStatsUI();
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       4. SMART MATCHING ALGORITHM (CROSS-GENDER PRIORITY + GOLDEN MONITA)
+       --------------------------------------------------------------------- */
+    function selectTargetStudent(drawer, liveDraws) {
+      const takenIds = new Set(Object.values(liveDraws).map((r) => r.targetId || r.receiverId));
+      const remainingTargets = ROSTER.filter((s) => !takenIds.has(s.id));
+
+      if (remainingTargets.length === 0) return null;
+
+      const selfAvailable = remainingTargets.some((s) => s.id === drawer.id);
+      const otherCandidates = remainingTargets.filter((s) => s.id !== drawer.id);
+
+      // 1. If only self remains in the pool, they become Golden Monita
+      if (otherCandidates.length === 0 && selfAvailable) {
+        return drawer;
+      }
+
+      // 2. If Golden Monita mode is ON and self is undrawn, allow ~10% chance to draw self
+      if (state.settings.allowGoldenMonita && selfAvailable) {
+        if (Math.random() < 0.10) {
+          return drawer;
+        }
+      }
+
+      // 3. Cross-Gender Priority: prefer opposite gender from undrawn candidates
+      const oppositeGender = otherCandidates.filter((s) => s.gender !== drawer.gender);
+      if (oppositeGender.length > 0) {
+        return oppositeGender[Math.floor(Math.random() * oppositeGender.length)];
+      }
+
+      // 4. Seamless fallback to same-gender undrawn candidates
+      return otherCandidates[Math.floor(Math.random() * otherCandidates.length)];
+    }
+
+    function formatTimestamp(d) {
+      const p = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    async function executeAtomicDraw(drawer, pin) {
+      const timestamp = formatTimestamp(new Date());
+
+      // In-memory fallback when Firebase config is not present
+      if (!db || !currentUser || !drawsColRef) {
+        if (state.drawsById[drawer.id]) throw new Error('ALREADY_DRAWN');
+        const target = selectTargetStudent(drawer, state.drawsById);
+        if (!target) throw new Error('Сугалах хүн үлдсэнгүй');
+
+        const rec = {
+          drawerId: drawer.id,
+          drawer: drawer.name,
+          drawerGender: drawer.genderLabel,
+          targetId: target.id,
+          target: target.name,
+          targetGender: target.genderLabel,
+          pin,
+          isGoldenMonita: target.id === drawer.id,
+          timestamp
+        };
+        state.drawsById[drawer.id] = rec;
+        updateStatsUI();
+        syncToGoogleSheets(rec);
+        return rec;
+      }
+
+      const snap = await getDocs(drawsColRef);
+      const liveDraws = {};
+      snap.forEach((d) => { liveDraws[d.id] = normalizeRecord(d.data()); });
+
+      if (liveDraws[drawer.id]) throw new Error('ALREADY_DRAWN');
+
+      const target = selectTargetStudent(drawer, liveDraws);
+      if (!target) throw new Error('Сугалах хүн үлдсэнгүй');
+
+      const record = {
+        drawerId: drawer.id,
+        drawer: drawer.name,
+        drawerGender: drawer.genderLabel,
+        targetId: target.id,
+        target: target.name,
+        targetGender: target.genderLabel,
+        pin,
+        isGoldenMonita: target.id === drawer.id,
+        timestamp
+      };
+
+      const drawerDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'monita_draws', drawer.id);
+      await runTransaction(db, async (tx) => {
+        const cur = await tx.get(drawerDocRef);
+        if (cur.exists()) throw new Error('ALREADY_DRAWN');
+        tx.set(drawerDocRef, record);
+      });
+
+      syncToGoogleSheets(record);
+      return record;
+    }
+
+    async function syncToGoogleSheets(record) {
+      const url = state.settings.webhookUrl;
+      if (!url || !url.startsWith('http')) return;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+      } catch (err) {
+        console.warn('Google Sheets sync warning:', err);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       5. WEB AUDIO SYNTH (SOFT CRISP TICKS + NORMAL & GOLDEN CHORDS)
+       --------------------------------------------------------------------- */
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (state.muted) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSoftTick(speedFactor = 0.5) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(760 + speedFactor * 360, now);
+      osc.frequency.exponentialRampToValueAtTime(320, now + 0.022);
+
+      gain.gain.setValueAtTime(0.065, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.026);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.03);
+    }
+
+    function playRevealChime(isGolden = false) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Golden Monita gets a richer, lush ascending champagne-gold major-9th chord
+      const freqs = isGolden
+        ? [261.63, 329.63, 392.00, 493.88, 587.33, 783.99, 1046.50]
+        : [329.63, 392.00, 493.88, 659.25, 783.99];
+
+      freqs.forEach((f, i) => {
+        const t = now + i * (isGolden ? 0.06 : 0.055);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isGolden && i % 2 === 1 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(f, t);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(isGolden ? 0.065 : 0.055, t + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0005, t + (isGolden ? 2.0 : 1.45));
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + (isGolden ? 2.05 : 1.5));
+      });
+    }
+
+    /* ---------------------------------------------------------------------
+       6. SUBTLE DRIFTING SNOW / LIGHT SPECKS CANVAS + CONFETTI ENGINE
+       --------------------------------------------------------------------- */
+    const snowCanvas = document.getElementById('snowCanvas');
+    const sCtx = snowCanvas.getContext('2d');
+    let snowFlakes = [];
+
+    function initSnowCanvas() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      const count = Math.min(55, Math.max(24, Math.floor(window.innerWidth / 28)));
+      snowFlakes = Array.from({ length: count }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: 0.7 + Math.random() * 1.7,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: 0.18 + Math.random() * 0.42,
+        a: 0.12 + Math.random() * 0.34,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function animateSnow() {
+      sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowFlakes.forEach((f) => {
+        f.phase += 0.012;
+        f.x += f.vx + Math.sin(f.phase) * 0.14;
+        f.y += f.vy;
+
+        if (f.y > snowCanvas.height + 6) {
+          f.y = -6;
+          f.x = Math.random() * snowCanvas.width;
+        }
+        if (f.x < -6) f.x = snowCanvas.width + 6;
+        if (f.x > snowCanvas.width + 6) f.x = -6;
+
+        sCtx.beginPath();
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        sCtx.fillStyle = `rgba(226, 232, 240, ${f.a})`;
+        sCtx.fill();
+      });
+      requestAnimationFrame(animateSnow);
+    }
+
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiRaf = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti(isGolden = false) {
+      resizeConfettiCanvas();
+      const palette = isGolden
+        ? ['#FEF08A', '#F59E0B', '#FDE68A', '#FFFFFF', '#FBBF24']
+        : ['#38BDF8', '#6366F1', '#E2E8F0', '#7DD3FC', '#A5B4FC'];
+
+      const cx = confettiCanvas.width / 2;
+      const cy = confettiCanvas.height * 0.45;
+      const total = isGolden ? 140 : 95;
+
+      for (let i = 0; i < total; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * (isGolden ? 11.5 : 9.5);
+        confettiParticles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4.2,
+          w: 5 + Math.random() * 5.5,
+          h: 3 + Math.random() * 4.5,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          alpha: 1,
+          decay: 0.0085 + Math.random() * 0.0075
+        });
+      }
+
+      if (!confettiRaf) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles = confettiParticles.filter((p) => p.alpha > 0.02);
+
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.21;
+        p.vx *= 0.985;
+        p.rot += p.vRot;
+        p.alpha -= p.decay;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.globalAlpha = Math.max(0, p.alpha);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      });
+
+      if (confettiParticles.length > 0) {
+        confettiRaf = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRaf = null;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       7. DOM REFERENCES & UI HELPERS
+       --------------------------------------------------------------------- */
+    const els = {
+      headerDrawnCount: document.getElementById('headerDrawnCount'),
+      soundToggleBtn: document.getElementById('soundToggleBtn'),
+      soundOnIcon: document.getElementById('soundOnIcon'),
+      soundOffIcon: document.getElementById('soundOffIcon'),
+
+      countdownGrid: document.getElementById('countdownGrid'),
+      countdownDoneBanner: document.getElementById('countdownDoneBanner'),
+      cdDays: document.getElementById('cdDays'),
+      cdHours: document.getElementById('cdHours'),
+      cdMins: document.getElementById('cdMins'),
+      cdSecs: document.getElementById('cdSecs'),
+
+      viewLogin: document.getElementById('viewLogin'),
+      viewCreatePin: document.getElementById('viewCreatePin'),
+      viewVerifyPin: document.getElementById('viewVerifyPin'),
+      viewDraw: document.getElementById('viewDraw'),
+      viewReveal: document.getElementById('viewReveal'),
+
+      nameInput: document.getElementById('nameInput'),
+      toggleRosterBtn: document.getElementById('toggleRosterBtn'),
+      cyrillicError: document.getElementById('cyrillicError'),
+      suggestionList: document.getElementById('suggestionList'),
+      loginContinueBtn: document.getElementById('loginContinueBtn'),
+
+      createPinName: document.getElementById('createPinName'),
+      toggleCreatePinVisBtn: document.getElementById('toggleCreatePinVisBtn'),
+      createPinGroup: document.getElementById('createPinGroup'),
+      createPinBoxes: Array.from(document.querySelectorAll('.create-pin-box')),
+      createPinError: document.getElementById('createPinError'),
+      confirmCreatePinBtn: document.getElementById('confirmCreatePinBtn'),
+      backFromCreatePinBtn: document.getElementById('backFromCreatePinBtn'),
+
+      verifyPinName: document.getElementById('verifyPinName'),
+      toggleVerifyPinVisBtn: document.getElementById('toggleVerifyPinVisBtn'),
+      verifyPinGroup: document.getElementById('verifyPinGroup'),
+      verifyPinBoxes: Array.from(document.querySelectorAll('.verify-pin-box')),
+      verifyPinError: document.getElementById('verifyPinError'),
+      confirmVerifyPinBtn: document.getElementById('confirmVerifyPinBtn'),
+      backFromVerifyPinBtn: document.getElementById('backFromVerifyPinBtn'),
+
+      drawStudentName: document.getElementById('drawStudentName'),
+      drawStudentMeta: document.getElementById('drawStudentMeta'),
+      rouletteViewport: document.getElementById('rouletteViewport'),
+      roulettePointer: document.getElementById('roulettePointer'),
+      rouletteTrack: document.getElementById('rouletteTrack'),
+      spinBtn: document.getElementById('spinBtn'),
+      backFromDrawBtn: document.getElementById('backFromDrawBtn'),
+
+      revealCard: document.getElementById('revealCard'),
+      goldenShimmer: document.getElementById('goldenShimmer'),
+      goldenBadgeWrap: document.getElementById('goldenBadgeWrap'),
+      revealDrawerLabel: document.getElementById('revealDrawerLabel'),
+      revealPinPeekBtn: document.getElementById('revealPinPeekBtn'),
+      revealPinText: document.getElementById('revealPinText'),
+      revealSubtitle: document.getElementById('revealSubtitle'),
+      revealTargetName: document.getElementById('revealTargetName'),
+      revealTargetGender: document.getElementById('revealTargetGender'),
+      exitRevealBtn: document.getElementById('exitRevealBtn'),
+
+      adminLockBtn: document.getElementById('adminLockBtn'),
+      adminGateModal: document.getElementById('adminGateModal'),
+      adminPassInput: document.getElementById('adminPassInput'),
+      adminPassError: document.getElementById('adminPassError'),
+      closeAdminGateBtn: document.getElementById('closeAdminGateBtn'),
+      submitAdminGateBtn: document.getElementById('submitAdminGateBtn'),
+
+      adminPanelModal: document.getElementById('adminPanelModal'),
+      closeAdminPanelBtn: document.getElementById('closeAdminPanelBtn'),
+      adminHeaderBadge: document.getElementById('adminHeaderBadge'),
+      statDrawn: document.getElementById('statDrawn'),
+      statPending: document.getElementById('statPending'),
+      statCrossPair: document.getElementById('statCrossPair'),
+      statGolden: document.getElementById('statGolden'),
+      goldenToggleCheckbox: document.getElementById('goldenToggleCheckbox'),
+      adminSearchInput: document.getElementById('adminSearchInput'),
+      togglePrivacyBtn: document.getElementById('togglePrivacyBtn'),
+      exportCsvBtn: document.getElementById('exportCsvBtn'),
+      singleResetConfirm: document.getElementById('singleResetConfirm'),
+      singleResetStudentName: document.getElementById('singleResetStudentName'),
+      cancelSingleResetBtn: document.getElementById('cancelSingleResetBtn'),
+      doSingleResetBtn: document.getElementById('doSingleResetBtn'),
+      adminTableBody: document.getElementById('adminTableBody'),
+
+      webhookUrlInput: document.getElementById('webhookUrlInput'),
+      saveWebhookBtn: document.getElementById('saveWebhookBtn'),
+      testWebhookBtn: document.getElementById('testWebhookBtn'),
+      copyScriptBtn: document.getElementById('copyScriptBtn'),
+      appsScriptCode: document.getElementById('appsScriptCode'),
+
+      newAdminPassInput: document.getElementById('newAdminPassInput'),
+      saveNewPassBtn: document.getElementById('saveNewPassBtn'),
+      askResetAllBtn: document.getElementById('askResetAllBtn'),
+      confirmResetAllBox: document.getElementById('confirmResetAllBox'),
+      cancelResetAllBtn: document.getElementById('cancelResetAllBtn'),
+      doResetAllBtn: document.getElementById('doResetAllBtn')
+    };
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      const style = type === 'error'
+        ? 'bg-rose-950/90 border-rose-400/40 text-rose-100'
+        : 'bg-slate-900/90 border-sky-400/35 text-sky-100';
+      div.className = `pointer-events-auto px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs font-medium view-fade ${style}`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => div.remove(), 260);
+      }, 2800);
+    }
+
+    function switchView(name) {
+      const views = {
+        login: els.viewLogin,
+        createPin: els.viewCreatePin,
+        verifyPin: els.viewVerifyPin,
+        draw: els.viewDraw,
+        reveal: els.viewReveal
+      };
+      Object.values(views).forEach((el) => el.classList.add('hidden'));
+      if (views[name]) views[name].classList.remove('hidden');
+    }
+
+    function updateStatsUI() {
+      const records = Object.values(state.drawsById);
+      const drawnCount = records.length;
+      const pendingCount = ROSTER.length - drawnCount;
+      const goldenCount = records.filter((r) => r.isGoldenMonita).length;
+      const crossPairCount = records.filter((r) => !r.isGoldenMonita && r.drawerGender && r.targetGender && r.drawerGender !== r.targetGender).length;
+
+      els.headerDrawnCount.textContent = drawnCount;
+      els.adminHeaderBadge.textContent = `${drawnCount} / ${ROSTER.length}`;
+      els.statDrawn.textContent = drawnCount;
+      els.statPending.textContent = pendingCount;
+      els.statCrossPair.textContent = crossPairCount;
+      els.statGolden.textContent = goldenCount;
+
+      if (!els.adminPanelModal.classList.contains('hidden')) {
+        renderAdminTable();
+      }
+      if (state.rosterOpen || els.nameInput.value.trim().length > 0) {
+        renderSuggestionList(els.nameInput.value);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       8. AUTOCOMPLETE SUGGESTION LIST
+       --------------------------------------------------------------------- */
+    function renderSuggestionList(query = '') {
+      const normQ = normalizeName(query);
+      if (!state.rosterOpen && normQ.length === 0) {
+        els.suggestionList.classList.add('hidden');
+        return;
+      }
+
+      const matches = ROSTER.filter((s) => normalizeName(s.name).includes(normQ));
+      els.suggestionList.innerHTML = '';
+
+      if (matches.length === 0) {
+        els.suggestionList.innerHTML = `<div class="px-4 py-3 text-xs text-slate-400">Жагсаалтаас олдсонгүй</div>`;
+        els.suggestionList.classList.remove('hidden');
+        return;
+      }
+
+      matches.forEach((student) => {
+        const isDrawn = Boolean(state.drawsById[student.id]);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full px-4 py-2.5 text-left flex items-center justify-between hover:bg-white/[0.06] transition-colors cursor-pointer';
+        btn.innerHTML = `
+          <span class="text-sm font-medium text-white">${escapeHTML(student.name)}</span>
+          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full ${
+            isDrawn
+              ? 'bg-emerald-400/15 text-emerald-300'
+              : 'bg-white/[0.06] text-slate-400'
+          }">${isDrawn ? 'Сугалсан' : student.genderLabel}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.selectedStudent = student;
+          els.nameInput.value = student.name;
+          els.cyrillicError.classList.add('hidden');
+          state.rosterOpen = false;
+          els.suggestionList.classList.add('hidden');
+        });
+        els.suggestionList.appendChild(btn);
+      });
+
+      els.suggestionList.classList.remove('hidden');
+    }
+
+    /* ---------------------------------------------------------------------
+       9. PIN INPUT CONTROLS
+       --------------------------------------------------------------------- */
+    function bindPinInputs(boxes, onComplete) {
+      boxes.forEach((box, idx) => {
+        box.addEventListener('input', (e) => {
+          const digit = e.target.value.replace(/\D/g, '').slice(-1);
+          e.target.value = digit;
+          if (digit && idx < boxes.length - 1) boxes[idx + 1].focus();
+          if (getPinString(boxes).length === 4 && typeof onComplete === 'function') {
+            onComplete();
+          }
+        });
+
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !box.value && idx > 0) {
+            boxes[idx - 1].focus();
+          }
+          if (e.key === 'Enter' && getPinString(boxes).length === 4 && typeof onComplete === 'function') {
+            onComplete();
+          }
+        });
+
+        box.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const digits = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 4);
+          digits.split('').forEach((ch, i) => { if (boxes[i]) boxes[i].value = ch; });
+          boxes[Math.min(digits.length, boxes.length - 1)].focus();
+        });
+      });
+    }
+
+    function getPinString(boxes) {
+      return boxes.map((b) => b.value.trim()).join('');
+    }
+
+    function clearPinInputs(boxes, focus = true) {
+      boxes.forEach((b) => { b.value = ''; });
+      if (focus && boxes[0]) setTimeout(() => boxes[0].focus(), 50);
+    }
+
+    function togglePinType(boxes, btn) {
+      const showing = boxes[0].type === 'text';
+      boxes.forEach((b) => { b.type = showing ? 'password' : 'text'; });
+      btn.textContent = showing ? 'Харах' : 'Нуух';
+    }
+
+    /* ---------------------------------------------------------------------
+       10. KINETIC HORIZONTAL ROULETTE ENGINE
+       --------------------------------------------------------------------- */
+    const ROULETTE_TOTAL = 62;
+    const WINNER_INDEX = 50;
+
+    function createRouletteCard(student) {
+      const div = document.createElement('div');
+      div.className = 'roulette-card';
+      div.innerHTML = `
+        <span class="text-[10px] font-medium text-slate-400 mb-1">${student.genderLabel}</span>
+        <span class="text-sm sm:text-base font-semibold text-white text-center truncate w-full">
+          ${escapeHTML(student.name)}
+        </span>
+      `;
+      return div;
+    }
+
+    function prepareRouletteView(student) {
+      els.drawStudentName.textContent = student.name;
+      els.drawStudentMeta.textContent = student.genderLabel;
+      els.roulettePointer.classList.remove('is-gold');
+      els.rouletteTrack.innerHTML = '';
+      els.rouletteTrack.style.transform = 'translate3d(0px, 0, 0)';
+      els.spinBtn.disabled = false;
+      els.backFromDrawBtn.disabled = false;
+
+      for (let i = 0; i < 14; i++) {
+        els.rouletteTrack.appendChild(createRouletteCard(ROSTER[i % ROSTER.length]));
+      }
+    }
+
+    async function spinRoulette() {
+      if (state.isSpinning || !state.selectedStudent || state.pendingPin.length !== 4) return;
+      getAudioCtx();
+
+      state.isSpinning = true;
+      els.spinBtn.disabled = true;
+      els.backFromDrawBtn.disabled = true;
+
+      let record;
+      try {
+        record = await executeAtomicDraw(state.selectedStudent, state.pendingPin);
+      } catch (err) {
+        state.isSpinning = false;
+        els.spinBtn.disabled = false;
+        els.backFromDrawBtn.disabled = false;
+
+        if (err.message === 'ALREADY_DRAWN') {
+          showToast('Та аль хэдийн сугалсан байна', 'error');
+          resetToLogin();
+        } else {
+          showToast(err.message || 'Алдаа гарлаа', 'error');
+        }
+        return;
+      }
+
+      const winner = ROSTER.find((s) => s.id === record.targetId) || {
+        name: record.target,
+        genderLabel: record.targetGender || ''
+      };
+
+      els.rouletteTrack.innerHTML = '';
+      let prevId = '';
+
+      for (let i = 0; i < ROULETTE_TOTAL; i++) {
+        let item;
+        if (i === WINNER_INDEX) {
+          item = winner;
+        } else {
+          const choices = ROSTER.filter((s) => s.id !== prevId);
+          item = choices[Math.floor(Math.random() * choices.length)];
+        }
+        prevId = item.id;
+        els.rouletteTrack.appendChild(createRouletteCard(item));
+      }
+
+      const firstCard = els.rouletteTrack.children[0];
+      const cardW = firstCard.getBoundingClientRect().width;
+      const gap = parseFloat(getComputedStyle(firstCard).marginRight) || 10;
+      const pitch = cardW + gap;
+      const viewW = els.rouletteViewport.getBoundingClientRect().width;
+
+      const winnerCenter = WINNER_INDEX * pitch + cardW / 2;
+      const targetX = -(winnerCenter - viewW / 2);
+
+      const duration = 5200;
+      const t0 = performance.now();
+      let lastIdx = -1;
+
+      function frame(now) {
+        const t = Math.min(1, (now - t0) / duration);
+        // Smooth high-momentum cubic/quartic deceleration
+        const eased = 1 - Math.pow(1 - t, 4.2);
+        const x = targetX * eased;
+        els.rouletteTrack.style.transform = `translate3d(${x}px, 0, 0)`;
+
+        const curIdx = Math.floor((-x + viewW / 2) / pitch);
+        if (curIdx !== lastIdx && curIdx >= 0) {
+          lastIdx = curIdx;
+          playSoftTick(1 - t);
+          els.roulettePointer.classList.add('tick-pulse');
+          setTimeout(() => els.roulettePointer.classList.remove('tick-pulse'), 45);
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          const winEl = els.rouletteTrack.children[WINNER_INDEX];
+          if (winEl) {
+            winEl.classList.add(record.isGoldenMonita ? 'is-winner-gold' : 'is-winner');
+          }
+          if (record.isGoldenMonita) {
+            els.roulettePointer.classList.add('is-gold');
+          }
+
+          playRevealChime(record.isGoldenMonita);
+          launchConfetti(record.isGoldenMonita);
+
+          setTimeout(() => {
+            state.isSpinning = false;
+            showRevealCard(record);
+          }, 850);
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    /* ---------------------------------------------------------------------
+       11. REVEAL CARD (NORMAL & LIQUID-GOLD АЛТАН МОНИТА)
+       --------------------------------------------------------------------- */
+    function showRevealCard(record) {
+      state.activeRecord = record;
+      state.revealPinVisible = false;
+
+      const isGolden = Boolean(record.isGoldenMonita);
+      els.revealCard.classList.toggle('is-golden', isGolden);
+      els.goldenShimmer.classList.toggle('hidden', !isGolden);
+      els.goldenBadgeWrap.classList.toggle('hidden', !isGolden);
+
+      els.revealDrawerLabel.textContent = record.drawer;
+      els.revealPinText.textContent = '••••';
+      els.revealTargetName.textContent = record.target;
+      els.revealTargetGender.textContent = record.targetGender || '';
+
+      if (isGolden) {
+        els.revealSubtitle.textContent = 'Та өөрийгөө сугаллаа — АЛТАН МОНИТА!';
+        els.revealSubtitle.className = 'text-xs sm:text-sm font-semibold text-amber-200 mb-3';
+        els.revealTargetName.className = 'font-display text-3xl sm:text-4xl font-bold leading-tight break-words text-liquid-gold';
+      } else {
+        els.revealSubtitle.textContent = 'Таны сугалсан хүн';
+        els.revealSubtitle.className = 'text-xs sm:text-sm font-medium text-slate-300 mb-3';
+        els.revealTargetName.className = 'font-display text-3xl sm:text-4xl font-bold text-white leading-tight break-words';
+      }
+
+      switchView('reveal');
+    }
+
+    function resetToLogin() {
+      state.selectedStudent = null;
+      state.pendingPin = '';
+      state.activeRecord = null;
+      state.rosterOpen = false;
+      els.nameInput.value = '';
+      els.cyrillicError.classList.add('hidden');
+      els.suggestionList.classList.add('hidden');
+      switchView('login');
+    }
+
+    /* ---------------------------------------------------------------------
+       12. ADMIN PANEL TABLE, CSV EXPORT & SETTINGS
+       --------------------------------------------------------------------- */
+    function renderAdminTable() {
+      els.adminTableBody.innerHTML = '';
+      const q = state.adminSearch.trim().toLowerCase();
+
+      const rows = ROSTER.filter((s) => {
+        const drawn = Boolean(state.drawsById[s.id]);
+        if (state.adminFilter === 'drawn' && !drawn) return false;
+        if (state.adminFilter === 'pending' && drawn) return false;
+        if (q && !s.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (rows.length === 0) {
+        els.adminTableBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-xs text-slate-400">Илэрц олдсонгүй</td></tr>`;
+        return;
+      }
+
+      const blurCls = state.adminPrivacyClear ? 'privacy-blur is-clear' : 'privacy-blur';
+
+      rows.forEach((s) => {
+        const rec = state.drawsById[s.id];
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/[0.025] transition-colors';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-xs text-slate-400">${String(s.num).padStart(2, '0')}</td>
+          <td class="py-2.5 px-3 font-medium text-white">${escapeHTML(s.name)}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-300">${s.genderLabel}</td>
+          <td class="py-2.5 px-3 text-xs">
+            ${rec
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300">Сугалсан</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-400">Үлдсэн</span>'}
+          </td>
+          <td class="py-2.5 px-3">
+            ${rec
+              ? `<div class="flex items-center gap-2 flex-wrap">
+                   <span class="font-semibold text-sky-200 ${blurCls}">${escapeHTML(rec.target)}</span>
+                   ${rec.isGoldenMonita ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-liquid-gold ${blurCls}">АЛТАН ✨</span>` : ''}
+                 </div>`
+              : '<span class="text-slate-600">—</span>'}
+          </td>
+          <td class="py-2.5 px-3 font-mono text-xs">
+            ${rec ? `<span class="text-slate-200 ${blurCls}">${escapeHTML(rec.pin)}</span>` : '<span class="text-slate-600">—</span>'}
+          </td>
+          <td class="py-2.5 px-3 text-[11px] text-slate-400">${rec ? escapeHTML(rec.timestamp || '—') : '—'}</td>
+          <td class="py-2.5 px-3 text-right">
+            ${rec
+              ? `<button type="button" data-reset-id="${s.id}" class="row-reset-btn text-xs text-rose-300 hover:text-rose-200 underline cursor-pointer">Тэглэх</button>`
+              : '<span class="text-slate-600">—</span>'}
+          </td>
+        `;
+        els.adminTableBody.appendChild(tr);
+      });
+
+      els.togglePrivacyBtn.textContent = state.adminPrivacyClear ? 'Нэрс нуух' : 'Нэрс харах';
+
+      els.adminTableBody.querySelectorAll('.row-reset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const st = ROSTER.find((x) => x.id === btn.dataset.resetId);
+          if (!st) return;
+          state.pendingResetId = st.id;
+          els.singleResetStudentName.textContent = st.name;
+          els.singleResetConfirm.classList.remove('hidden');
+        });
+      });
+    }
+
+    function exportExcelCSV() {
+      const BOM = '\uFEFF';
+      const header = ['#', 'Нэр', 'Хүйс', 'Төлөв', 'Сугалсан хүн', 'Хүлээн авагч хүйс', 'Алтан Монита', 'ПИН', 'Цаг'];
+      const lines = ROSTER.map((s) => {
+        const r = state.drawsById[s.id];
+        return [
+          s.num,
+          `"${s.name}"`,
+          `"${s.genderLabel}"`,
+          r ? '"Сугалсан"' : '"Үлдсэн"',
+          r ? `"${r.target}"` : '""',
+          r ? `"${r.targetGender || ''}"` : '""',
+          r ? (r.isGoldenMonita ? '"Тийм"' : '"Үгүй"') : '""',
+          r ? `"${r.pin}"` : '""',
+          r ? `"${r.timestamp || ''}"` : '""'
+        ].join(',');
+      });
+
+      const blob = new Blob([BOM + [header.join(','), ...lines].join('\r\n')], {
+        type: 'text/csv;charset=utf-8;'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MONITA_2026_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Excel (.csv) файл татагдлаа');
+    }
+
+    async function saveAdminSettings(partial) {
+      const next = { ...state.settings, ...partial };
+      state.settings = next;
+      if (db && currentUser && settingsDocRef) {
+        await setDoc(settingsDocRef, next, { merge: true });
+      }
+    }
+
+    function switchAdminTab(tab) {
+      document.getElementById('tabRoster').classList.toggle('hidden', tab !== 'roster');
+      document.getElementById('tabSheets').classList.toggle('hidden', tab !== 'sheets');
+      document.getElementById('tabSettings').classList.toggle('hidden', tab !== 'settings');
+
+      document.querySelectorAll('.admin-tab').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'admin-tab px-3.5 py-2.5 text-xs font-semibold border-b-2 border-sky-400 text-white whitespace-nowrap cursor-pointer'
+          : 'admin-tab px-3.5 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap cursor-pointer';
+      });
+    }
+
+    /* ---------------------------------------------------------------------
+       13. EVENT LISTENERS
+       --------------------------------------------------------------------- */
+    function bindEvents() {
+      window.addEventListener('resize', () => {
+        initSnowCanvas();
+        resizeConfettiCanvas();
+      });
+
+      // Sound Toggle
+      els.soundToggleBtn.addEventListener('click', () => {
+        state.muted = !state.muted;
+        els.soundOnIcon.classList.toggle('hidden', state.muted);
+        els.soundOffIcon.classList.toggle('hidden', !state.muted);
+      });
+
+      // Step 1: Cyrillic Input & Autocomplete
+      els.nameInput.addEventListener('input', (e) => {
+        const val = e.target.value;
+        if (!CYRILLIC_ONLY_REGEX.test(val)) {
+          els.cyrillicError.classList.remove('hidden');
+          els.suggestionList.classList.add('hidden');
+          state.selectedStudent = null;
+          return;
+        }
+        els.cyrillicError.classList.add('hidden');
+        state.selectedStudent = findExactStudent(val);
+        renderSuggestionList(val);
+      });
+
+      els.nameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') els.loginContinueBtn.click();
+      });
+
+      els.toggleRosterBtn.addEventListener('click', () => {
+        state.rosterOpen = !state.rosterOpen;
+        if (state.rosterOpen) {
+          renderSuggestionList(els.nameInput.value);
+        } else {
+          els.suggestionList.classList.add('hidden');
+        }
+      });
+
+      els.loginContinueBtn.addEventListener('click', () => {
+        const raw = els.nameInput.value.trim();
+        if (!raw || !CYRILLIC_ONLY_REGEX.test(raw)) {
+          els.cyrillicError.classList.remove('hidden');
+          els.nameInput.focus();
+          return;
+        }
+
+        const student = findExactStudent(raw);
+        if (!student) {
+          showToast('Ангийн жагсаалтаас нэрээ сонгоно уу', 'error');
+          state.rosterOpen = true;
+          renderSuggestionList(raw);
+          return;
+        }
+
+        state.selectedStudent = student;
+        const existing = state.drawsById[student.id];
+
+        if (existing) {
+          els.verifyPinName.textContent = student.name;
+          els.verifyPinError.classList.add('hidden');
+          clearPinInputs(els.verifyPinBoxes, true);
+          switchView('verifyPin');
+        } else {
+          els.createPinName.textContent = student.name;
+          els.createPinError.classList.add('hidden');
+          clearPinInputs(els.createPinBoxes, true);
+          switchView('createPin');
+        }
+      });
+
+      // Step 2A: Create PIN
+      const submitCreatePin = () => {
+        const pin = getPinString(els.createPinBoxes);
+        if (pin.length !== 4) {
+          els.createPinError.classList.remove('hidden');
+          return;
+        }
+        els.createPinError.classList.add('hidden');
+        state.pendingPin = pin;
+        prepareRouletteView(state.selectedStudent);
+        switchView('draw');
+      };
+
+      bindPinInputs(els.createPinBoxes);
+      els.toggleCreatePinVisBtn.addEventListener('click', () => togglePinType(els.createPinBoxes, els.toggleCreatePinVisBtn));
+      els.confirmCreatePinBtn.addEventListener('click', submitCreatePin);
+      els.backFromCreatePinBtn.addEventListener('click', () => switchView('login'));
+
+      // Step 2B: Verify PIN
+      const submitVerifyPin = () => {
+        const pin = getPinString(els.verifyPinBoxes);
+        const rec = state.drawsById[state.selectedStudent?.id];
+        if (!rec) { resetToLogin(); return; }
+
+        if (pin.length === 4 && pin === String(rec.pin)) {
+          els.verifyPinError.classList.add('hidden');
+          playRevealChime(rec.isGoldenMonita);
+          showRevealCard(rec);
+        } else {
+          els.verifyPinError.classList.remove('hidden');
+          els.verifyPinGroup.classList.remove('animate-shake');
+          void els.verifyPinGroup.offsetWidth;
+          els.verifyPinGroup.classList.add('animate-shake');
+          clearPinInputs(els.verifyPinBoxes, true);
+        }
+      };
+
+      bindPinInputs(els.verifyPinBoxes, submitVerifyPin);
+      els.toggleVerifyPinVisBtn.addEventListener('click', () => togglePinType(els.verifyPinBoxes, els.toggleVerifyPinVisBtn));
+      els.confirmVerifyPinBtn.addEventListener('click', submitVerifyPin);
+      els.backFromVerifyPinBtn.addEventListener('click', () => switchView('login'));
+
+      // Step 3: Roulette
+      els.spinBtn.addEventListener('click', spinRoulette);
+      els.backFromDrawBtn.addEventListener('click', () => {
+        if (!state.isSpinning) switchView('login');
+      });
+
+      // Step 4: Reveal
+      els.revealPinPeekBtn.addEventListener('click', () => {
+        if (!state.activeRecord) return;
+        state.revealPinVisible = !state.revealPinVisible;
+        els.revealPinText.textContent = state.revealPinVisible ? state.activeRecord.pin : '••••';
+      });
+      els.exitRevealBtn.addEventListener('click', resetToLogin);
+
+      // Admin Gate
+      els.adminLockBtn.addEventListener('click', () => {
+        els.adminPassInput.value = '';
+        els.adminPassError.classList.add('hidden');
+        els.adminGateModal.classList.remove('hidden');
+        setTimeout(() => els.adminPassInput.focus(), 50);
+      });
+      els.closeAdminGateBtn.addEventListener('click', () => els.adminGateModal.classList.add('hidden'));
+
+      const tryAdminLogin = () => {
+        if (els.adminPassInput.value.trim() === String(state.settings.adminPasscode)) {
+          els.adminGateModal.classList.add('hidden');
+          els.webhookUrlInput.value = state.settings.webhookUrl || '';
+          els.goldenToggleCheckbox.checked = state.settings.allowGoldenMonita;
+          els.singleResetConfirm.classList.add('hidden');
+          els.confirmResetAllBox.classList.add('hidden');
+          switchAdminTab('roster');
+          renderAdminTable();
+          els.adminPanelModal.classList.remove('hidden');
+        } else {
+          els.adminPassError.classList.remove('hidden');
+          els.adminPassInput.value = '';
+          els.adminPassInput.focus();
+        }
+      };
+      els.submitAdminGateBtn.addEventListener('click', tryAdminLogin);
+      els.adminPassInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryAdminLogin(); });
+
+      // Admin Panel Controls
+      els.closeAdminPanelBtn.addEventListener('click', () => els.adminPanelModal.classList.add('hidden'));
+
+      els.goldenToggleCheckbox.addEventListener('change', async (e) => {
+        try {
+          await saveAdminSettings({ allowGoldenMonita: e.target.checked });
+          showToast(e.target.checked ? 'Алтан Монита идэвхжлээ' : 'Алтан Монита хаагдлаа');
+        } catch (err) {
+          showToast('Тохиргоо хадгалахад алдаа гарлаа', 'error');
+        }
+      });
+
+      document.querySelectorAll('.admin-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll('.filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.adminFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-pill').forEach((b) => {
+            const active = b.dataset.filter === state.adminFilter;
+            b.className = active
+              ? 'filter-pill px-3 py-1.5 rounded-lg bg-white text-slate-950 font-semibold cursor-pointer'
+              : 'filter-pill px-3 py-1.5 rounded-lg text-slate-300 hover:text-white cursor-pointer';
+          });
+          renderAdminTable();
+        });
+      });
+
+      els.adminSearchInput.addEventListener('input', (e) => {
+        state.adminSearch = e.target.value;
+        renderAdminTable();
+      });
+
+      els.togglePrivacyBtn.addEventListener('click', () => {
+        state.adminPrivacyClear = !state.adminPrivacyClear;
+        renderAdminTable();
+      });
+
+      els.exportCsvBtn.addEventListener('click', exportExcelCSV);
+
+      // Single Row Reset
+      els.cancelSingleResetBtn.addEventListener('click', () => {
+        state.pendingResetId = null;
+        els.singleResetConfirm.classList.add('hidden');
+      });
+      els.doSingleResetBtn.addEventListener('click', async () => {
+        const id = state.pendingResetId;
+        if (!id) return;
+        try {
+          if (db && currentUser) {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'monita_draws', id));
+          } else {
+            delete state.drawsById[id];
+            updateStatsUI();
+          }
+          showToast('Сугалаа тэглэгдлээ');
+        } catch (err) {
+          showToast('Устгахад алдаа гарлаа', 'error');
+        }
+        state.pendingResetId = null;
+        els.singleResetConfirm.classList.add('hidden');
+      });
+
+      // Google Sheets Sync
+      els.saveWebhookBtn.addEventListener('click', async () => {
+        try {
+          await saveAdminSettings({ webhookUrl: els.webhookUrlInput.value.trim() });
+          showToast('Google Sheets холбоос хадгалагдлаа');
+        } catch (err) {
+          showToast('Хадгалахад алдаа гарлаа', 'error');
+        }
+      });
+
+      els.testWebhookBtn.addEventListener('click', async () => {
+        const url = els.webhookUrlInput.value.trim();
+        if (!url.startsWith('http')) {
+          showToast('Зөв URL оруулна уу', 'error');
+          return;
+        }
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              timestamp: formatTimestamp(new Date()),
+              drawer: 'ТЕСТ',
+              drawerGender: '—',
+              target: 'Холболт амжилттай',
+              targetGender: '—',
+              isGoldenMonita: false,
+              pin: '0000'
+            })
+          });
+          showToast('Тест мэдээлэл илгээгдлээ');
+        } catch (err) {
+          showToast('Холболтын алдаа', 'error');
+        }
+      });
+
+      els.copyScriptBtn.addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = els.appsScriptCode.textContent;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Apps Script код хуулагдлаа');
+        } catch (err) {
+          showToast('Хуулж чадсангүй', 'error');
+        }
+        document.body.removeChild(ta);
+      });
+
+      // Settings: Passcode & Reset All
+      els.saveNewPassBtn.addEventListener('click', async () => {
+        const p = els.newAdminPassInput.value.trim();
+        if (p.length < 4) {
+          showToast('Дор хаяж 4 тэмдэгт оруулна уу', 'error');
+          return;
+        }
+        try {
+          await saveAdminSettings({ adminPasscode: p });
+          els.newAdminPassInput.value = '';
+          showToast('Админ нууц үг солигдлоо');
+        } catch (err) {
+          showToast('Алдаа гарлаа', 'error');
+        }
+      });
+
+      els.askResetAllBtn.addEventListener('click', () => els.confirmResetAllBox.classList.remove('hidden'));
+      els.cancelResetAllBtn.addEventListener('click', () => els.confirmResetAllBox.classList.add('hidden'));
+      els.doResetAllBtn.addEventListener('click', async () => {
+        try {
+          if (db && currentUser && drawsColRef) {
+            const snap = await getDocs(drawsColRef);
+            const batch = writeBatch(db);
+            snap.forEach((d) => batch.delete(d.ref));
+            await batch.commit();
+          } else {
+            state.drawsById = {};
+            updateStatsUI();
+          }
+          els.confirmResetAllBox.classList.add('hidden');
+          resetToLogin();
+          showToast('Бүх сугалаа тэглэгдлээ');
+        } catch (err) {
+          showToast('Тэглэхэд алдаа гарлаа', 'error');
+        }
+      });
+    }
+
+    /* ---------------------------------------------------------------------
+       14. BOOTSTRAP
+       --------------------------------------------------------------------- */
+    window.onload = function () {
+      initSnowCanvas();
+      animateSnow();
+      resizeConfettiCanvas();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      bindEvents();
+      initFirebase();
+    };
+  </script>
+</body>
+</html>
