@@ -1085,21 +1085,105 @@
                 Код хуулах
               </button>
             </div>
-            <pre id="appsScriptCode" class="p-4 rounded-xl bg-[#05080F] border border-white/10 text-sky-200/90 font-mono text-[11px] overflow-x-auto leading-relaxed">function doPost(e) {
+            <pre id="appsScriptCode" class="p-4 rounded-xl bg-[#05080F] border border-white/10 text-sky-200/90 font-mono text-[11px] overflow-x-auto leading-relaxed">function getSheet_() {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  var d = JSON.parse(e.postData.contents);
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["Цаг", "Оролцогч", "Хүйс", "Сугалсан хүн", "Хүлээн авагч хүйс", "Алтан Монита", "ПИН"]);
+    sheet.appendRow(["drawerId", "Цаг", "Оролцогч", "Хүйс", "targetId", "Сугалсан хүн", "Хүлээн авагч хүйс", "Алтан Монита", "ПИН"]);
   }
-  sheet.appendRow([d.timestamp, d.drawer, d.drawerGender, d.target, d.targetGender, d.isGoldenMonita ? "Тийм" : "Үгүй", d.pin]);
+  return sheet;
+}
+
+function readAllDraws_(sheet) {
+  var rows = sheet.getDataRange().getValues();
+  var list = [];
+  for (var i = 1; i &lt; rows.length; i++) {
+    if (!rows[i][0]) continue;
+    list.push({
+      drawerId: String(rows[i][0]),
+      timestamp: String(rows[i][1]),
+      drawer: String(rows[i][2]),
+      drawerGender: String(rows[i][3]),
+      targetId: String(rows[i][4]),
+      target: String(rows[i][5]),
+      targetGender: String(rows[i][6]),
+      isGoldenMonita: rows[i][7] === "Тийм" || rows[i][7] === true,
+      pin: String(rows[i][8])
+    });
+  }
+  return list;
+}
+
+function jsonOut_(obj) {
   return ContentService
-    .createTextOutput(JSON.stringify({ status: "ok" }))
+    .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  var sheet = getSheet_();
+  return jsonOut_({ status: "ok", draws: readAllDraws_(sheet) });
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var sheet = getSheet_();
+    var payload = JSON.parse(e.postData.contents);
+    var action = payload.action || "draw";
+
+    if (action === "reset_all") {
+      if (sheet.getLastRow() &gt; 1) {
+        sheet.deleteRows(2, sheet.getLastRow() - 1);
+      }
+      return jsonOut_({ status: "ok", draws: [] });
+    }
+
+    if (action === "reset_one" &amp;&amp; payload.drawerId) {
+      var rows = sheet.getDataRange().getValues();
+      for (var i = rows.length - 1; i &gt;= 1; i--) {
+        if (String(rows[i][0]) === String(payload.drawerId)) {
+          sheet.deleteRow(i + 1);
+        }
+      }
+      return jsonOut_({ status: "ok", draws: readAllDraws_(sheet) });
+    }
+
+    if (action === "test") {
+      return jsonOut_({ status: "ok", message: "connected" });
+    }
+
+    var d = payload.record || payload;
+    var existing = readAllDraws_(sheet);
+    for (var j = 0; j &lt; existing.length; j++) {
+      if (existing[j].drawerId === d.drawerId) {
+        return jsonOut_({ status: "already_drawn", draws: existing });
+      }
+      if (existing[j].targetId === d.targetId) {
+        return jsonOut_({ status: "target_taken", draws: existing });
+      }
+    }
+
+    sheet.appendRow([
+      d.drawerId,
+      d.timestamp,
+      d.drawer,
+      d.drawerGender,
+      d.targetId,
+      d.target,
+      d.targetGender,
+      d.isGoldenMonita ? "Тийм" : "Үгүй",
+      "'" + String(d.pin)
+    ]);
+    return jsonOut_({ status: "ok", draws: readAllDraws_(sheet) });
+  } finally {
+    lock.releaseLock();
+  }
 }</pre>
             <ol class="mt-4 space-y-1.5 text-xs text-slate-300 list-decimal list-inside">
-              <li>Google Sheets нээгээд <strong class="text-white">Extensions → Apps Script</strong> цэс рүү орж кодыг хуулна.</li>
-              <li><strong class="text-white">Deploy → New deployment → Web app</strong> сонгоод <strong class="text-white">Anyone</strong> болгож байршуулна.</li>
-              <li>Үүссэн Web App URL-аа дээрх талбарт хадгалахад шинэ сугалаа бүр Google Sheets рүү шууд бичигдэнэ.</li>
+              <li>Google Sheets нээгээд <strong class="text-white">Extensions → Apps Script</strong> цэс рүү орж дээрх кодыг бүтнээр нь хуулж хадгална.</li>
+              <li><strong class="text-white">Deploy → New deployment → Web app</strong> сонгоод <strong class="text-white">Who has access: Anyone</strong> болгож байршуулна.</li>
+              <li>Үүссэн Web App URL-аа дээрх талбарт (эсвэл <code class="text-amber-200">index.html</code> доторх <code class="text-amber-200">GOOGLE_SHEET_API_URL</code> дээр) хийхэд бүх утсан дээрээс сугалсан өгөгдөл 100% хадгалагдаж, давхцахгүй болно.</li>
             </ol>
           </div>
         </div>
@@ -1264,6 +1348,14 @@
       console.warn('Firebase config parse warning:', err);
     }
 
+    /* ---------------------------------------------------------------------
+       GOOGLE SHEETS DATABASE URL (Бүх утсан дээр хадгалах үндсэн холбоос)
+       Apps Script Web App URL-аа энд эсвэл Админ → Google Sheets хэсэгт хийнэ
+       --------------------------------------------------------------------- */
+    const GOOGLE_SHEET_API_URL = '';
+    const LS_DRAWS_KEY = 'monita2026_draws_v1';
+    const LS_SETTINGS_KEY = 'monita2026_settings_v1';
+
     let db = null;
     let auth = null;
     let currentUser = null;
@@ -1274,7 +1366,7 @@
       drawsById: {},
       settings: {
         adminPasscode: '2026',
-        webhookUrl: '',
+        webhookUrl: GOOGLE_SHEET_API_URL,
         allowGoldenMonita: true
       },
       selectedStudent: null,
@@ -1289,6 +1381,96 @@
       adminSearch: '',
       pendingResetId: null
     };
+
+    function getSheetUrl() {
+      return (state.settings.webhookUrl || GOOGLE_SHEET_API_URL || '').trim();
+    }
+
+    function loadLocalState() {
+      try {
+        const savedSettings = JSON.parse(localStorage.getItem(LS_SETTINGS_KEY) || 'null');
+        if (savedSettings && typeof savedSettings === 'object') {
+          state.settings = {
+            ...state.settings,
+            ...savedSettings,
+            webhookUrl: GOOGLE_SHEET_API_URL || savedSettings.webhookUrl || ''
+          };
+        }
+        const savedDraws = JSON.parse(localStorage.getItem(LS_DRAWS_KEY) || 'null');
+        if (savedDraws && typeof savedDraws === 'object') {
+          const map = {};
+          Object.entries(savedDraws).forEach(([k, v]) => { map[k] = normalizeRecord(v); });
+          state.drawsById = map;
+        }
+      } catch (err) {
+        console.warn('localStorage load warning:', err);
+      }
+      if (els.goldenToggleCheckbox) {
+        els.goldenToggleCheckbox.checked = state.settings.allowGoldenMonita;
+      }
+      if (els.webhookUrlInput && document.activeElement !== els.webhookUrlInput) {
+        els.webhookUrlInput.value = getSheetUrl();
+      }
+    }
+
+    function saveLocalDraws() {
+      try {
+        localStorage.setItem(LS_DRAWS_KEY, JSON.stringify(state.drawsById));
+      } catch (err) {
+        console.warn('localStorage draws save warning:', err);
+      }
+    }
+
+    function saveLocalSettings() {
+      try {
+        localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(state.settings));
+      } catch (err) {
+        console.warn('localStorage settings save warning:', err);
+      }
+    }
+
+    function applyDrawsArray(list) {
+      if (!Array.isArray(list)) return;
+      const map = {};
+      list.forEach((item) => {
+        const rec = normalizeRecord(item);
+        if (rec.drawerId) map[rec.drawerId] = rec;
+      });
+      state.drawsById = map;
+      saveLocalDraws();
+      updateStatsUI();
+    }
+
+    async function fetchDrawsFromSheet() {
+      const url = getSheetUrl();
+      if (!url || !url.startsWith('http')) return false;
+      try {
+        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const data = await res.json();
+        if (data && data.status === 'ok' && Array.isArray(data.draws)) {
+          applyDrawsArray(data.draws);
+          return true;
+        }
+      } catch (err) {
+        console.warn('Google Sheets fetch warning:', err);
+      }
+      return false;
+    }
+
+    async function postToSheet(payload) {
+      const url = getSheetUrl();
+      if (!url || !url.startsWith('http')) return null;
+      const res = await fetch(url, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
 
     /** Normalize legacy or new record field names safely */
     function normalizeRecord(raw) {
@@ -1313,8 +1495,17 @@
     }
 
     async function initFirebase() {
+      loadLocalState();
+      updateStatsUI();
+
+      if (getSheetUrl()) {
+        await fetchDrawsFromSheet();
+        setInterval(() => {
+          if (!state.isSpinning) fetchDrawsFromSheet();
+        }, 15000);
+      }
+
       if (!firebaseConfig) {
-        updateStatsUI();
         return;
       }
 
@@ -1419,8 +1610,48 @@
     async function executeAtomicDraw(drawer, pin) {
       const timestamp = formatTimestamp(new Date());
 
-      // In-memory fallback when Firebase config is not present
+      // 1. Google Sheets 2-Way Atomic Database (multi-device, zero-duplicate via LockService)
       if (!db || !currentUser || !drawsColRef) {
+        const sheetUrl = getSheetUrl();
+        if (sheetUrl && sheetUrl.startsWith('http')) {
+          await fetchDrawsFromSheet();
+
+          for (let attempt = 0; attempt < 5; attempt++) {
+            if (state.drawsById[drawer.id]) throw new Error('ALREADY_DRAWN');
+            const target = selectTargetStudent(drawer, state.drawsById);
+            if (!target) throw new Error('Сугалах хүн үлдсэнгүй');
+
+            const rec = {
+              drawerId: drawer.id,
+              drawer: drawer.name,
+              drawerGender: drawer.genderLabel,
+              targetId: target.id,
+              target: target.name,
+              targetGender: target.genderLabel,
+              pin,
+              isGoldenMonita: target.id === drawer.id,
+              timestamp
+            };
+
+            const res = await postToSheet({ action: 'draw', record: rec });
+            if (res && Array.isArray(res.draws)) {
+              applyDrawsArray(res.draws);
+            }
+            if (res && res.status === 'ok') {
+              return rec;
+            }
+            if (res && res.status === 'already_drawn') {
+              throw new Error('ALREADY_DRAWN');
+            }
+            if (res && res.status === 'target_taken') {
+              continue; // Retry with fresh draws list from Google Sheet
+            }
+            throw new Error('Google Sheets хадгалалтын алдаа');
+          }
+          throw new Error('Дахин оролдоно уу');
+        }
+
+        // 2. LocalStorage persistent fallback (works immediately without external setup)
         if (state.drawsById[drawer.id]) throw new Error('ALREADY_DRAWN');
         const target = selectTargetStudent(drawer, state.drawsById);
         if (!target) throw new Error('Сугалах хүн үлдсэнгүй');
@@ -1437,8 +1668,8 @@
           timestamp
         };
         state.drawsById[drawer.id] = rec;
+        saveLocalDraws();
         updateStatsUI();
-        syncToGoogleSheets(rec);
         return rec;
       }
 
@@ -2262,6 +2493,7 @@
     async function saveAdminSettings(partial) {
       const next = { ...state.settings, ...partial };
       state.settings = next;
+      saveLocalSettings();
       if (db && currentUser && settingsDocRef) {
         await setDoc(settingsDocRef, next, { merge: true });
       }
@@ -2508,8 +2740,14 @@
           if (db && currentUser) {
             await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'monita_draws', id));
           } else {
-            delete state.drawsById[id];
-            updateStatsUI();
+            if (getSheetUrl()) {
+              const res = await postToSheet({ action: 'reset_one', drawerId: id });
+              if (res && Array.isArray(res.draws)) applyDrawsArray(res.draws);
+            } else {
+              delete state.drawsById[id];
+              saveLocalDraws();
+              updateStatsUI();
+            }
           }
           showToast('Сугалаа тэглэгдлээ');
         } catch (err) {
@@ -2523,7 +2761,8 @@
       els.saveWebhookBtn.addEventListener('click', async () => {
         try {
           await saveAdminSettings({ webhookUrl: els.webhookUrlInput.value.trim() });
-          showToast('Google Sheets холбоос хадгалагдлаа');
+          const synced = await fetchDrawsFromSheet();
+          showToast(synced ? 'Google Sheets холбогдож өгөгдөл татагдлаа!' : 'Google Sheets холбоос хадгалагдлаа');
         } catch (err) {
           showToast('Хадгалахад алдаа гарлаа', 'error');
         }
@@ -2536,23 +2775,20 @@
           return;
         }
         try {
-          await fetch(url, {
+          const res = await fetch(url, {
             method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              timestamp: formatTimestamp(new Date()),
-              drawer: 'ТЕСТ',
-              drawerGender: '—',
-              target: 'Холболт амжилттай',
-              targetGender: '—',
-              isGoldenMonita: false,
-              pin: '0000'
-            })
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'test' })
           });
-          showToast('Тест мэдээлэл илгээгдлээ');
+          const data = await res.json();
+          if (data && data.status === 'ok') {
+            showToast('Google Sheets холболт 100% амжилттай!');
+          } else {
+            showToast('Хариу буруу ирлээ', 'error');
+          }
         } catch (err) {
-          showToast('Холболтын алдаа', 'error');
+          showToast('Холболтын алдаа (Deploy: Anyone эсэхийг шалгана уу)', 'error');
         }
       });
 
@@ -2598,7 +2834,11 @@
             snap.forEach((d) => batch.delete(d.ref));
             await batch.commit();
           } else {
+            if (getSheetUrl()) {
+              await postToSheet({ action: 'reset_all' });
+            }
             state.drawsById = {};
+            saveLocalDraws();
             updateStatsUI();
           }
           els.confirmResetAllBox.classList.add('hidden');
