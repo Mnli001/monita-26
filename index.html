@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>МОНИТА 2026</title>
+  <title>Secret Santa'26</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -661,11 +661,11 @@
         </svg>
       </div>
 
-      <h1 class="hero-title font-display text-4xl sm:text-5xl font-bold tracking-[0.08em] mb-1.5">
-        МОНИТА
+      <h1 class="hero-title font-display text-3xl sm:text-5xl font-bold tracking-[0.04em] mb-1.5">
+        Secret Santa'26
       </h1>
       <p class="text-[11px] font-semibold tracking-[0.28em] text-amber-200/75 uppercase mb-5">
-        2026 • WINTER EDITION
+        WINTER EDITION
       </p>
 
       <!-- Live Countdown Card -->
@@ -696,7 +696,7 @@
 
         <!-- Zero-State Reveal Day Banner -->
         <div id="countdownDoneBanner" class="hidden py-2.5 px-4 rounded-2xl bg-amber-400/15 border border-amber-300/35 text-sm font-semibold text-amber-200">
-          Өнөөдөр Монита зарлагдах өдөр!
+          Өнөөдөр Secret Santa'26 зарлагдах өдөр!
         </div>
       </div>
     </section>
@@ -2482,7 +2482,7 @@ function doPost(e) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `MONITA_2026_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `Secret_Santa_26_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
