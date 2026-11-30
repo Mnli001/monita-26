@@ -330,7 +330,7 @@
   <header class="topbar">
     <div class="pill" id="liveProgressPill">
       <span id="syncDot" class="sync-dot" title="Холболтыг шалгаж байна"></span>
-      <span>Сугалсан <strong id="headerDrawnCount">0</strong> / 30</span>
+      <span>Сугалсан <strong id="headerDrawnCount">0</strong> / <span id="headerTotalCount">30</span></span>
     </div>
     <button id="soundToggleBtn" type="button" class="icon-btn" aria-label="Дуу асаах эсвэл унтраах">
       <svg id="soundOnIcon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" /></svg>
@@ -487,7 +487,7 @@
 
       <div class="admin-stats">
         <div class="stats">
-          <span>Нийт <strong>30</strong></span>
+          <span>Нийт <strong id="statTotal">30</strong></span>
           <span>Сугалсан <strong id="statDrawn">0</strong></span>
           <span>Үлдсэн <strong id="statPending">30</strong></span>
           <span>Эр/эм хос <strong id="statCrossPair">0</strong></span>
@@ -508,6 +508,18 @@
 
       <div class="admin-body">
         <div id="tabRoster">
+          <!-- Add Person Form -->
+          <div class="box" style="margin-bottom:14px;padding:12px 14px">
+            <div class="row" style="align-items:center">
+              <input id="newStudentName" type="text" placeholder="Шинэ оролцогчийн нэр (Кириллээр)" class="field field-sm" style="height:40px;flex:1;min-width:170px" />
+              <select id="newStudentGender" class="field field-sm" style="height:40px;width:128px;flex:0 0 auto">
+                <option value="F">Эмэгтэй</option>
+                <option value="M">Эрэгтэй</option>
+              </select>
+              <button id="addStudentBtn" type="button" class="btn btn-primary btn-sm" style="height:40px;flex:0 0 auto">+ Нэмэх</button>
+            </div>
+          </div>
+
           <div class="toolbar">
             <div>
               <div class="seg">
@@ -528,6 +540,14 @@
             <div>
               <button id="cancelSingleResetBtn" type="button" class="btn btn-ghost btn-sm">Болих</button>
               <button id="doSingleResetBtn" type="button" class="btn btn-danger btn-sm">Устгах</button>
+            </div>
+          </div>
+
+          <div id="singleDeleteConfirm" class="confirm-row hidden">
+            <span><strong id="singleDeleteStudentName"></strong>-ийг жагсаалтаас бүрмөсөн хасах уу?</span>
+            <div>
+              <button id="cancelSingleDeleteBtn" type="button" class="btn btn-ghost btn-sm">Болих</button>
+              <button id="doSingleDeleteBtn" type="button" class="btn btn-danger btn-sm">Хасах</button>
             </div>
           </div>
 
@@ -688,7 +708,7 @@ function doPost(e) {
     'use strict';
 
     /* 1. ROSTER (male: 1,5,7,13,16,19,20,21,25,26,27,30) */
-    const ROSTER = [
+    const DEFAULT_ROSTER = [
       { id: 's01', num: 1,  name: 'Бүрэндүүрэн',   gender: 'M', genderLabel: 'Эрэгтэй' },
       { id: 's02', num: 2,  name: 'Гүлдаурен',     gender: 'F', genderLabel: 'Эмэгтэй' },
       { id: 's03', num: 3,  name: 'Энх-Учрал',     gender: 'F', genderLabel: 'Эмэгтэй' },
@@ -720,6 +740,7 @@ function doPost(e) {
       { id: 's29', num: 29, name: 'Нандин-Эрдэнэ', gender: 'F', genderLabel: 'Эмэгтэй' },
       { id: 's30', num: 30, name: 'Азжаргал',      gender: 'M', genderLabel: 'Эрэгтэй' }
     ];
+    let ROSTER = DEFAULT_ROSTER.map((s) => ({ ...s }));
 
     const CYRILLIC_ONLY_REGEX = /^[А-Яа-яӨөҮүЁё\-\s]*$/;
 
@@ -735,7 +756,7 @@ function doPost(e) {
     /* 2. DOM */
     const $ = (id) => document.getElementById(id);
     const els = {
-      headerDrawnCount: $('headerDrawnCount'), syncDot: $('syncDot'), offlineNotice: $('offlineNotice'),
+      headerDrawnCount: $('headerDrawnCount'), headerTotalCount: $('headerTotalCount'), syncDot: $('syncDot'), offlineNotice: $('offlineNotice'),
       soundOnIcon: $('soundOnIcon'), soundOffIcon: $('soundOffIcon'), soundToggleBtn: $('soundToggleBtn'),
       countdownGrid: $('countdownGrid'), countdownDoneBanner: $('countdownDoneBanner'),
       cdDays: $('cdDays'), cdHours: $('cdHours'), cdMins: $('cdMins'), cdSecs: $('cdSecs'),
@@ -747,9 +768,12 @@ function doPost(e) {
       revealCard: $('revealCard'), goldenBadgeWrap: $('goldenBadgeWrap'), revealDrawerLabel: $('revealDrawerLabel'), revealPinPeekBtn: $('revealPinPeekBtn'), revealPinText: $('revealPinText'), revealSubtitle: $('revealSubtitle'), revealTargetName: $('revealTargetName'), revealTargetGender: $('revealTargetGender'), exitRevealBtn: $('exitRevealBtn'),
       adminLockBtn: $('adminLockBtn'), adminGateModal: $('adminGateModal'), adminPassInput: $('adminPassInput'), adminPassError: $('adminPassError'), closeAdminGateBtn: $('closeAdminGateBtn'), submitAdminGateBtn: $('submitAdminGateBtn'),
       adminPanelModal: $('adminPanelModal'), closeAdminPanelBtn: $('closeAdminPanelBtn'), adminHeaderBadge: $('adminHeaderBadge'),
-      statDrawn: $('statDrawn'), statPending: $('statPending'), statCrossPair: $('statCrossPair'), statGolden: $('statGolden'), goldenToggleCheckbox: $('goldenToggleCheckbox'),
+      statTotal: $('statTotal'), statDrawn: $('statDrawn'), statPending: $('statPending'), statCrossPair: $('statCrossPair'), statGolden: $('statGolden'), goldenToggleCheckbox: $('goldenToggleCheckbox'),
+      newStudentName: $('newStudentName'), newStudentGender: $('newStudentGender'), addStudentBtn: $('addStudentBtn'),
       adminSearchInput: $('adminSearchInput'), togglePrivacyBtn: $('togglePrivacyBtn'), exportCsvBtn: $('exportCsvBtn'),
-      singleResetConfirm: $('singleResetConfirm'), singleResetStudentName: $('singleResetStudentName'), cancelSingleResetBtn: $('cancelSingleResetBtn'), doSingleResetBtn: $('doSingleResetBtn'), adminTableBody: $('adminTableBody'),
+      singleResetConfirm: $('singleResetConfirm'), singleResetStudentName: $('singleResetStudentName'), cancelSingleResetBtn: $('cancelSingleResetBtn'), doSingleResetBtn: $('doSingleResetBtn'),
+      singleDeleteConfirm: $('singleDeleteConfirm'), singleDeleteStudentName: $('singleDeleteStudentName'), cancelSingleDeleteBtn: $('cancelSingleDeleteBtn'), doSingleDeleteBtn: $('doSingleDeleteBtn'),
+      adminTableBody: $('adminTableBody'),
       webhookUrlInput: $('webhookUrlInput'), saveWebhookBtn: $('saveWebhookBtn'), testWebhookBtn: $('testWebhookBtn'), copyScriptBtn: $('copyScriptBtn'), appsScriptCode: $('appsScriptCode'),
       newAdminPassInput: $('newAdminPassInput'), saveNewPassBtn: $('saveNewPassBtn'), askResetAllBtn: $('askResetAllBtn'), confirmResetAllBox: $('confirmResetAllBox'), cancelResetAllBtn: $('cancelResetAllBtn'), doResetAllBtn: $('doResetAllBtn')
     };
@@ -793,6 +817,7 @@ function doPost(e) {
     const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzoKMjzpgbLbhOfnIyneuokmcx7n38KcOaOBIChxSOg-DrSz7Qm5RWZeI6hO7X2-ZL-vQ/exec';
     const LS_DRAWS_KEY = 'monita2026_draws_v1';
     const LS_SETTINGS_KEY = 'monita2026_settings_v1';
+    const LS_ROSTER_KEY = 'monita2026_roster_v1';
     const OFFLINE_MSG = 'Хүснэгттэй холбогдож чадсангүй. Сугалаа хадгалагдаагүй тул дахин оролдоно уу.';
 
     const state = {
@@ -809,7 +834,8 @@ function doPost(e) {
       adminPrivacyClear: false,
       adminFilter: 'all',
       adminSearch: '',
-      pendingResetId: null
+      pendingResetId: null,
+      pendingDeleteId: null
     };
 
     function getSheetUrl() {
@@ -835,6 +861,16 @@ function doPost(e) {
 
     function loadLocalState() {
       try {
+        const savedRoster = JSON.parse(localStorage.getItem(LS_ROSTER_KEY) || 'null');
+        if (Array.isArray(savedRoster) && savedRoster.length > 0) {
+          ROSTER = savedRoster.map((s, idx) => ({
+            id: String(s.id || `s${idx + 1}`),
+            num: idx + 1,
+            name: String(s.name || '').trim(),
+            gender: s.gender === 'M' ? 'M' : 'F',
+            genderLabel: s.gender === 'M' ? 'Эрэгтэй' : 'Эмэгтэй'
+          })).filter((s) => s.name);
+        }
         const saved = JSON.parse(localStorage.getItem(LS_SETTINGS_KEY) || 'null');
         if (saved && typeof saved === 'object') {
           state.settings = { ...state.settings, ...saved, webhookUrl: GOOGLE_SHEET_API_URL || saved.webhookUrl || '' };
@@ -851,6 +887,10 @@ function doPost(e) {
       els.goldenToggleCheckbox.checked = state.settings.allowGoldenMonita;
     }
 
+    function saveLocalRoster() {
+      ROSTER.forEach((s, i) => { s.num = i + 1; });
+      try { localStorage.setItem(LS_ROSTER_KEY, JSON.stringify(ROSTER)); } catch (err) { console.warn(err); }
+    }
     function saveLocalDraws() {
       try { localStorage.setItem(LS_DRAWS_KEY, JSON.stringify(state.drawsById)); } catch (err) { console.warn(err); }
     }
@@ -1060,9 +1100,11 @@ function doPost(e) {
       const records = Object.values(state.drawsById);
       const drawn = records.length;
       els.headerDrawnCount.textContent = drawn;
+      els.headerTotalCount.textContent = ROSTER.length;
       els.adminHeaderBadge.textContent = `${drawn} / ${ROSTER.length}`;
+      els.statTotal.textContent = ROSTER.length;
       els.statDrawn.textContent = drawn;
-      els.statPending.textContent = ROSTER.length - drawn;
+      els.statPending.textContent = Math.max(0, ROSTER.length - drawn);
       els.statCrossPair.textContent = records.filter((r) => !r.isGoldenMonita && r.drawerGender && r.targetGender && r.drawerGender !== r.targetGender).length;
       els.statGolden.textContent = records.filter((r) => r.isGoldenMonita).length;
       if (!els.adminPanelModal.classList.contains('hidden')) renderAdminTable();
@@ -1259,7 +1301,10 @@ function doPost(e) {
           <td>${r ? `<span class="${blur}">${escapeHTML(r.target)}${r.isGoldenMonita ? ' · Алтан' : ''}</span>` : '<span class="dim">—</span>'}</td>
           <td>${r ? `<span class="${blur}">${escapeHTML(r.pin)}</span>` : '<span class="dim">—</span>'}</td>
           <td class="dim">${r ? escapeHTML(r.timestamp || '—') : '—'}</td>
-          <td style="text-align:right">${r ? `<button type="button" class="link-btn" data-reset-id="${s.id}">Устгах</button>` : '<span class="dim">—</span>'}</td>
+          <td style="text-align:right;white-space:nowrap">
+            ${r ? `<button type="button" class="link-btn" data-reset-id="${s.id}" style="margin-right:10px">Тэглэх</button>` : ''}
+            <button type="button" class="link-btn" data-delete-id="${s.id}" style="opacity:0.75">Хасах</button>
+          </td>
         </tr>`;
       }).join('');
     }
@@ -1469,13 +1514,79 @@ function doPost(e) {
       els.togglePrivacyBtn.addEventListener('click', () => { state.adminPrivacyClear = !state.adminPrivacyClear; renderAdminTable(); });
       els.exportCsvBtn.addEventListener('click', exportExcelCSV);
 
+      // Add student to roster
+      const handleAddStudent = () => {
+        const raw = els.newStudentName.value.trim();
+        if (!raw || !CYRILLIC_ONLY_REGEX.test(raw)) {
+          showToast('Зөвхөн Монгол кирилл үсгээр нэр бичнэ үү', 'error');
+          els.newStudentName.focus();
+          return;
+        }
+        if (findExactStudent(raw)) {
+          showToast('Энэ нэр жагсаалтад аль хэдийн байна', 'error');
+          els.newStudentName.focus();
+          return;
+        }
+        const gender = els.newStudentGender.value === 'M' ? 'M' : 'F';
+        ROSTER.push({
+          id: 's' + Date.now().toString(36),
+          num: ROSTER.length + 1,
+          name: raw,
+          gender,
+          genderLabel: gender === 'M' ? 'Эрэгтэй' : 'Эмэгтэй'
+        });
+        saveLocalRoster();
+        els.newStudentName.value = '';
+        updateStatsUI();
+        showToast(`${raw} жагсаалтад нэмэгдлээ`);
+      };
+      els.addStudentBtn.addEventListener('click', handleAddStudent);
+      els.newStudentName.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAddStudent(); });
+
       els.adminTableBody.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-reset-id]');
-        if (!btn) return;
-        const st = ROSTER.find((x) => x.id === btn.dataset.resetId);
-        state.pendingResetId = st.id;
-        els.singleResetStudentName.textContent = st.name;
-        els.singleResetConfirm.classList.remove('hidden');
+        const resetBtn = e.target.closest('[data-reset-id]');
+        if (resetBtn) {
+          const st = ROSTER.find((x) => x.id === resetBtn.dataset.resetId);
+          if (!st) return;
+          state.pendingDeleteId = null;
+          els.singleDeleteConfirm.classList.add('hidden');
+          state.pendingResetId = st.id;
+          els.singleResetStudentName.textContent = st.name;
+          els.singleResetConfirm.classList.remove('hidden');
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-id]');
+        if (delBtn) {
+          const st = ROSTER.find((x) => x.id === delBtn.dataset.deleteId);
+          if (!st) return;
+          state.pendingResetId = null;
+          els.singleResetConfirm.classList.add('hidden');
+          state.pendingDeleteId = st.id;
+          els.singleDeleteStudentName.textContent = st.name;
+          els.singleDeleteConfirm.classList.remove('hidden');
+        }
+      });
+      els.cancelSingleDeleteBtn.addEventListener('click', () => { state.pendingDeleteId = null; els.singleDeleteConfirm.classList.add('hidden'); });
+      els.doSingleDeleteBtn.addEventListener('click', async () => {
+        const id = state.pendingDeleteId;
+        if (!id) return;
+        const st = ROSTER.find((x) => x.id === id);
+        ROSTER = ROSTER.filter((x) => x.id !== id);
+        saveLocalRoster();
+        if (state.drawsById[id]) {
+          delete state.drawsById[id];
+          saveLocalDraws();
+          if (hasSheet()) {
+            try {
+              const res = await postToSheet({ action: 'reset_one', drawerId: id });
+              if (res) await afterSheetReset(res);
+            } catch (err) { console.warn('Sheet delete sync warning:', err); }
+          }
+        }
+        updateStatsUI();
+        showToast(`${st ? st.name : 'Оролцогч'} жагсаалтаас хасагдлаа`);
+        state.pendingDeleteId = null;
+        els.singleDeleteConfirm.classList.add('hidden');
       });
       els.cancelSingleResetBtn.addEventListener('click', () => { state.pendingResetId = null; els.singleResetConfirm.classList.add('hidden'); });
       els.doSingleResetBtn.addEventListener('click', async () => {
