@@ -1463,13 +1463,30 @@ function doPost(e) {
     async function postToSheet(payload) {
       const url = getSheetUrl();
       if (!url || !url.startsWith('http')) return null;
-      const res = await fetch(url, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      return await res.json();
+      const body = JSON.stringify(payload);
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body
+        });
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch (_) {
+          return { status: 'ok', fallback: true };
+        }
+      } catch (err) {
+        // Safari/iOS CORS redirect fallback: still executes doPost on Google Apps Script
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body
+        });
+        return { status: 'ok', fallback: true };
+      }
     }
 
     /** Normalize legacy or new record field names safely */
@@ -2740,17 +2757,22 @@ function doPost(e) {
           if (db && currentUser) {
             await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'monita_draws', id));
           } else {
+            delete state.drawsById[id];
+            saveLocalDraws();
+            updateStatsUI();
+
             if (getSheetUrl()) {
               const res = await postToSheet({ action: 'reset_one', drawerId: id });
-              if (res && Array.isArray(res.draws)) applyDrawsArray(res.draws);
-            } else {
-              delete state.drawsById[id];
-              saveLocalDraws();
-              updateStatsUI();
+              if (res && Array.isArray(res.draws)) {
+                applyDrawsArray(res.draws);
+              } else {
+                setTimeout(() => fetchDrawsFromSheet(), 1200);
+              }
             }
           }
           showToast('Сугалаа тэглэгдлээ');
         } catch (err) {
+          console.error('Single reset error:', err);
           showToast('Устгахад алдаа гарлаа', 'error');
         }
         state.pendingResetId = null;
@@ -2834,17 +2856,24 @@ function doPost(e) {
             snap.forEach((d) => batch.delete(d.ref));
             await batch.commit();
           } else {
-            if (getSheetUrl()) {
-              await postToSheet({ action: 'reset_all' });
-            }
             state.drawsById = {};
             saveLocalDraws();
             updateStatsUI();
+
+            if (getSheetUrl()) {
+              const res = await postToSheet({ action: 'reset_all' });
+              if (res && Array.isArray(res.draws)) {
+                applyDrawsArray(res.draws);
+              } else {
+                setTimeout(() => fetchDrawsFromSheet(), 1200);
+              }
+            }
           }
           els.confirmResetAllBox.classList.add('hidden');
           resetToLogin();
           showToast('Бүх сугалаа тэглэгдлээ');
         } catch (err) {
+          console.error('Reset all error:', err);
           showToast('Тэглэхэд алдаа гарлаа', 'error');
         }
       });
