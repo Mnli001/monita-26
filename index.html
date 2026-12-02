@@ -491,7 +491,7 @@
           <span>Сугалсан <strong id="statDrawn">0</strong></span>
           <span>Үлдсэн <strong id="statPending">30</strong></span>
           <span>Эр/эм хос <strong id="statCrossPair">0</strong></span>
-          <span>Алтан Монита <strong id="statGolden">0</strong></span>
+          <span>Алтан Монита (хос) <strong id="statGolden">0</strong></span>
         </div>
         <label class="switch">
           <span>Алтан Монита зөвшөөрөх</span>
@@ -633,9 +633,38 @@ function drawSheet_(ss) {
 }
 function readDraws_(sh) {
   if (sh.getLastRow() &lt; 2) return [];
-  return sh.getRange(2,1,sh.getLastRow()-1,9).getDisplayValues().filter(function(r){return r[0];}).map(function(r){
-    return {drawerId:r[0],timestamp:r[1],drawer:r[2],drawerGender:r[3],targetId:r[4],target:r[5],targetGender:r[6],isGoldenMonita:r[7]==="Тийм" || r[7]==="TRUE",pin:r[8]};
+  var rows=sh.getRange(2,1,sh.getLastRow()-1,9).getDisplayValues().filter(function(r){return r[0];}).map(function(r){
+    return {drawerId:r[0],timestamp:r[1],drawer:r[2],drawerGender:r[3],targetId:r[4],target:r[5],targetGender:r[6],isGoldenMonita:false,pin:r[8]};
   });
+  var by=new Map(rows.map(function(r){return [r.drawerId,r.targetId];}));
+  rows.forEach(function(r){r.isGoldenMonita=r.drawerId!==r.targetId &amp;&amp; by.get(r.targetId)===r.drawerId;});
+  return rows;
+}
+function syncGoldenFlags_(sh){
+  if(sh.getLastRow()&lt;2)return;
+  var rows=sh.getRange(2,1,sh.getLastRow()-1,9).getDisplayValues(), by=new Map();
+  rows.forEach(function(r){if(r[0])by.set(r[0],r[4]);});
+  var flags=rows.map(function(r){return [r[0] &amp;&amp; r[0]!==r[4] &amp;&amp; by.get(r[4])===r[0]?"Тийм":"Үгүй"];});
+  sh.getRange(2,8,flags.length,1).setValues(flags);
+}
+// Explicit one-time migration. Only invalid self-draws are removed.
+// Call from the Apps Script editor; never runs automatically or through the public API.
+function repairLegacySelfDraws(){
+  var lock=LockService.getScriptLock();
+  lock.waitLock(15000);
+  try{
+    var ss=spreadsheet_(), ds=drawSheet_(ss);
+    var bad=readDraws_(ds).filter(function(d){return d.drawerId===d.targetId;});
+    if(bad.length){
+      var stamp=Utilities.formatDate(new Date(),"Asia/Ulaanbaatar","yyyyMMdd_HHmmss");
+      var backup=ds.copyTo(ss); backup.setName("BeforeSelfRepair_"+stamp+"_"+Utilities.getUuid().slice(0,6)); backup.hideSheet();
+      deleteMatching_(ds,function(r){return !!r[0] &amp;&amp; r[0]===r[4];});
+    }
+    syncGoldenFlags_(ds);
+    changed_(); SpreadsheetApp.flush();
+    console.log("Invalid self-draws reset: "+bad.length+". Other draw targets and PINs preserved.");
+    return {reset:bad.length};
+  }finally{lock.releaseLock();}
 }
 function person_(id,name,g,num) {
   g=g==="M"?"M":"F"; return {id:String(id),num:num,name:String(name).trim(),gender:g,genderLabel:g==="M"?"Эрэгтэй":"Эмэгтэй"};
@@ -678,7 +707,7 @@ function changed_(id) {
 }
 function snapshot_(ds,rs,status,extra){
   SpreadsheetApp.flush();
-  var out={status:status||"ok",apiVersion:API_VERSION,matchingVersion:2,revision:revision_(),draws:readDraws_(ds),roster:readRoster_(rs),settings:settings_(),recentAdminOps:recent_()};
+  var out={status:status||"ok",apiVersion:API_VERSION,matchingVersion:3,revision:revision_(),draws:readDraws_(ds),roster:readRoster_(rs),settings:settings_(),recentAdminOps:recent_()};
   Object.keys(extra||{}).forEach(function(k){out[k]=extra[k];}); return out;
 }
 function json_(v){return ContentService.createTextOutput(JSON.stringify(v)).setMimeType(ContentService.MimeType.JSON);}
@@ -689,27 +718,42 @@ function deleteMatching_(sh,predicate,width){
   for(var i=rows.length-1;i&gt;=0;i--)if(predicate(rows[i])){sh.deleteRow(i+2);count++;}
   return count;
 }
-// Return a random available recipient, preferring opposite gender, without stranding the last giver.
+// A Golden Monita is a reciprocal pair; self-draws are always forbidden.
 function chooseRecipient_(drawer,list,draws,allowGolden) {
-  var usedTargets=new Set(draws.map(function(d){return d.targetId;}));
-  var usedGivers=new Set(draws.map(function(d){return d.drawerId;}));
-  var targets=list.filter(function(p){return !usedTargets.has(p.id);});
-  var givers=list.filter(function(p){return p.id!==drawer.id &amp;&amp; !usedGivers.has(p.id);});
-  var goldenCount=draws.filter(function(d){return d.drawerId===d.targetId;}).length;
-  var goldenAllowed=allowGolden &amp;&amp; goldenCount===0;
-  function safe(t) {
-    var remaining=targets.filter(function(p){return p.id!==t.id;});
-    if(remaining.length!==givers.length)return false;
-    // With only diagonal pairs excluded, matching always exists for equal sets of size &gt;=2.
-    if(remaining.length===1 &amp;&amp; remaining[0].id===givers[0].id)
-      return goldenAllowed &amp;&amp; t.id!==drawer.id;
-    return true;
+  var by=new Map(draws.map(function(d){return [d.drawerId,d.targetId];}));
+  var taken=new Set(draws.map(function(d){return d.targetId;}));
+  var targets=list.filter(function(p){return !taken.has(p.id);});
+  var givers=list.filter(function(p){return p.id!==drawer.id &amp;&amp; !by.has(p.id);});
+  function permitted(g,t,assigned){return g.id!==t.id &amp;&amp; (allowGolden || assigned.get(t.id)!==g.id);}
+  // Verify a complete continuation exists before committing the current draw.
+  // MRV backtracking also handles the no-reciprocal-pair option.
+  function feasible(gs,ts,assigned,budget){
+    if(!gs.length)return !ts.length;
+    if(--budget.left&lt;0)return false;
+    var best=0, opts=null;
+    for(var i=0;i&lt;gs.length;i++){
+      var c=ts.filter(function(t){return permitted(gs[i],t,assigned);});
+      if(!c.length)return false;
+      if(opts===null || c.length&lt;opts.length){best=i;opts=c;}
+    }
+    var g=gs[best], rest=gs.filter(function(_,i){return i!==best;});
+    for(var j=0;j&lt;opts.length;j++){
+      var t=opts[j]; assigned.set(g.id,t.id);
+      var ok=feasible(rest,ts.filter(function(x){return x.id!==t.id;}),assigned,budget);
+      assigned.delete(g.id);
+      if(ok)return true;
+    }
+    return false;
   }
-  var self=goldenAllowed &amp;&amp; targets.find(function(p){return p.id===drawer.id &amp;&amp; safe(p);});
-  var others=targets.filter(function(p){return p.id!==drawer.id &amp;&amp; safe(p);});
-  if(self &amp;&amp; (!others.length || Math.random()&lt;0.10))return self;
-  var cross=others.filter(function(p){return p.gender!==drawer.gender;});
-  var pool=cross.length?cross:others;
+  var eligible=targets.filter(function(t){
+    if(!permitted(drawer,t,by))return false;
+    by.set(drawer.id,t.id);
+    var ok=feasible(givers,targets.filter(function(x){return x.id!==t.id;}),by,{left:20000});
+    by.delete(drawer.id);
+    return ok;
+  });
+  var cross=eligible.filter(function(t){return t.gender!==drawer.gender;});
+  var pool=cross.length?cross:eligible;
   return pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
 }
 function handle_(p){
@@ -729,8 +773,8 @@ function handle_(p){
     if(!target)return snapshot_(ds,rs,"no_valid_match");
     var row=ds.getLastRow()+1;
     ds.getRange(row,9).setNumberFormat("@");
-    ds.getRange(row,1,1,9).setValues([[drawer.id,Utilities.formatDate(new Date(),"Asia/Ulaanbaatar","yyyy.MM.dd HH:mm"),drawer.name,drawer.genderLabel,target.id,target.name,target.genderLabel,drawer.id===target.id?"Тийм":"Үгүй",String(d.pin)]]);
-    changed_(); return snapshot_(ds,rs);
+    ds.getRange(row,1,1,9).setValues([[drawer.id,Utilities.formatDate(new Date(),"Asia/Ulaanbaatar","yyyy.MM.dd HH:mm"),drawer.name,drawer.genderLabel,target.id,target.name,target.genderLabel,"Үгүй",String(d.pin)]]);
+    syncGoldenFlags_(ds); changed_(); return snapshot_(ds,rs);
   }
   if(["add_student","remove_student","reset_one","reset_all","set_settings","set_pass"].indexOf(action)===-1)return {status:"unsupported_action",apiVersion:API_VERSION};
   if(!authorized_(p))return {status:"unauthorized",apiVersion:API_VERSION};
@@ -763,6 +807,7 @@ function handle_(p){
     if(pass.length&lt;8 || pass.length&gt;128)return {status:"invalid_password",apiVersion:API_VERSION};
     props_().setProperty("ADMIN_PASSCODE",pass);
   }
+  if(action==="remove_student" || action==="reset_one" || action==="reset_all")syncGoldenFlags_(ds);
   changed_(req); return snapshot_(ds,rs);
 }
 function locked_(p){
@@ -928,7 +973,7 @@ function doPost(e){
     const LS_ROSTER_KEY = 'monita2026_roster_v1';
     const OFFLINE_MSG = 'Хүснэгттэй холбогдож чадсангүй. Сугалаа хадгалагдаагүй тул дахин оролдоно уу.';
 
-    let adminCredential = '', mutationBusy = false, readInFlight = null, appliedRevision = -1, apiVersion = 0;
+    let adminCredential = '', mutationBusy = false, readInFlight = null, appliedRevision = -1, apiVersion = 0, matchingVersion = 0;
     const state = {
       drawsById: {},
       settings: { webhookUrl: GOOGLE_SHEET_API_URL, allowGoldenMonita: true },
@@ -963,7 +1008,7 @@ function doPost(e){
         target: raw.target || raw.receiver || '',
         targetGender: raw.targetGender || raw.receiverGender || '',
         pin: String(raw.pin || ''),
-        isGoldenMonita: typeof raw.isGoldenMonita === 'boolean' ? raw.isGoldenMonita : Boolean(drawerId && drawerId === targetId),
+        isGoldenMonita: false,
         timestamp: raw.timestamp || ''
       };
     }
@@ -1036,6 +1081,7 @@ function doPost(e){
         }
       }
       apiVersion = v;
+      matchingVersion = Number(data.matchingVersion || 0);
       if (Array.isArray(data.roster)) applyRosterArray(data.roster);
       applyDrawsArray(data.draws);
       if (!state.isSpinning && state.activeRecord) {
@@ -1043,6 +1089,11 @@ function doPost(e){
         if (!current || current.targetId !== state.activeRecord.targetId || current.pin !== state.activeRecord.pin) {
           resetToLogin();
           showToast('Админ таны сугалааг шинэчилсэн байна. Дахин нэвтэрнэ үү.');
+        } else if (current.isGoldenMonita !== state.activeRecord.isGoldenMonita) {
+          state.activeRecord = current;
+          els.revealCard.classList.toggle('is-golden', current.isGoldenMonita);
+          els.goldenBadgeWrap.classList.toggle('hidden', !current.isGoldenMonita);
+          els.revealSubtitle.textContent = current.isGoldenMonita ? 'Та хоёр бие биеэ сугалсан байна' : 'Таны бэлэг өгөх хүн';
         }
       }
       if (!state.isSpinning && state.selectedStudent && !ROSTER.some(p => p.id === state.selectedStudent.id)) {
@@ -1101,6 +1152,7 @@ function doPost(e){
         const rec = normalizeRecord(item);
         if (rec.drawerId) map[rec.drawerId] = rec;
       });
+      Object.values(map).forEach(r => { r.isGoldenMonita = r.drawerId !== r.targetId && map[r.targetId]?.targetId === r.drawerId; });
       state.drawsById = map;
       saveLocalDraws();
       updateStatsUI();
@@ -1148,73 +1200,26 @@ function doPost(e){
     }
 
     /* 5. MATCHING (cross-gender priority + Golden Monita) */
-    function selectTargetStudent(drawer, liveDraws) {
-      const draws = Object.values(liveDraws);
-      const takenIds = new Set(draws.map(r => r.targetId));
-      const givenIds = new Set(draws.map(r => r.drawerId));
-      const targets = ROSTER.filter(s => !takenIds.has(s.id));
-      const givers = ROSTER.filter(s => s.id !== drawer.id && !givenIds.has(s.id));
-      const goldenAllowed = state.settings.allowGoldenMonita && !draws.some(r => r.drawerId === r.targetId);
-      const safe = target => {
-        const remaining = targets.filter(s => s.id !== target.id);
-        if (remaining.length !== givers.length) return false;
-        if (remaining.length === 1 && remaining[0].id === givers[0].id)
-          return goldenAllowed && target.id !== drawer.id;
-        return true;
-      };
-      const self = goldenAllowed && targets.find(s => s.id === drawer.id && safe(s));
-      const others = targets.filter(s => s.id !== drawer.id && safe(s));
-      if (self && (!others.length || Math.random() < .10)) return self;
-      const opposite = others.filter(s => s.gender !== drawer.gender);
-      const pool = opposite.length ? opposite : others;
-      return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
-    }
-
-    function formatTimestamp(d) {
-      const p = (n) => String(n).padStart(2, '0');
-      return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-    }
-
-    function buildRecord(drawer, target, pin) {
-      return {
-        drawerId: drawer.id, drawer: drawer.name, drawerGender: drawer.genderLabel,
-        targetId: target.id, target: target.name, targetGender: target.genderLabel,
-        pin, isGoldenMonita: target.id === drawer.id, timestamp: formatTimestamp(new Date())
-      };
-    }
-
+    // The deployed server chooses the recipient while holding its script lock.
     async function executeAtomicDraw(drawer, pin) {
-      if (!hasSheet()) throw new Error(OFFLINE_MSG);
-      if (!(await fetchDrawsFromSheet(true))) throw new Error(OFFLINE_MSG);
-      for (let attempt = 0; attempt < 5; attempt++) {
-        const current = ROSTER.find(s => s.id === drawer.id);
-        if (!current) throw new Error('Таны нэр жагсаалтаас хасагдсан байна.');
-        if (state.drawsById[current.id]) throw new Error('ALREADY_DRAWN');
-        // Target is a compatibility proposal for the previously deployed API. New backend chooses under lock.
-        const target = selectTargetStudent(current, state.drawsById);
-        if (!target) throw new Error('Дүрэмд нийцэх хүн үлдсэнгүй. Админтай холбогдоно уу.');
-        const rec = buildRecord(current, target, pin);
-        const res = await postToSheet({ action: 'draw', record: rec });
-        if (!res) throw new Error(OFFLINE_MSG);
-        applySnapshot(res);
-        if (res.status === 'already_drawn') throw new Error('ALREADY_DRAWN');
-        if (res.status === 'drawer_missing') throw new Error('Таны нэр жагсаалтаас хасагдсан байна.');
-        if (res.status === 'no_valid_match') throw new Error('Дүрэмд нийцэх хүн үлдсэнгүй. Админтай холбогдоно уу.');
-        if (res.status === 'target_taken') {
-          if (!(await fetchDrawsFromSheet(true))) throw new Error(OFFLINE_MSG);
-          continue;
-        }
-        if (res.status === 'ok' || res.fallback) {
-          if (res.fallback && !(await fetchDrawsFromSheet(true))) throw new Error(OFFLINE_MSG);
-          const saved = state.drawsById[current.id];
-          if (saved && String(saved.pin) === pin) return saved;
-          if (saved) throw new Error('ALREADY_DRAWN');
-          if (res.fallback) throw new Error('Серверийн хариу тодорхойгүй. Дахин нэвтэрч шалгана уу.');
-          throw new Error('Сугалаа баталгаажаагүй. Дахин нэвтэрч шалгана уу.');
-        }
-        throw new Error('Хүснэгтэд хадгалж чадсангүй. Дахин оролдоно уу.');
+      if (!hasSheet() || !(await fetchDrawsFromSheet(true))) throw new Error(OFFLINE_MSG);
+      if (matchingVersion < 3) throw new Error('Сугалааны шинэ дүрэм Deploy хийгдээгүй байна. Админтай холбогдоно уу.');
+      const current = ROSTER.find(s => s.id === drawer.id);
+      if (!current) throw new Error('Таны нэр жагсаалтаас хасагдсан байна.');
+      if (state.drawsById[current.id]) throw new Error('ALREADY_DRAWN');
+      const res = await postToSheet({action:'draw', record:{drawerId:current.id, pin}});
+      if (!res) throw new Error(OFFLINE_MSG);
+      applySnapshot(res);
+      if (res.status === 'already_drawn') throw new Error('ALREADY_DRAWN');
+      if (res.status === 'drawer_missing') throw new Error('Таны нэр жагсаалтаас хасагдсан байна.');
+      if (res.status === 'no_valid_match') throw new Error('Дүрэмд нийцэх хүн үлдсэнгүй. Админтай холбогдоно уу.');
+      if (res.status === 'ok' || res.fallback) {
+        if (res.fallback && !(await fetchDrawsFromSheet(true))) throw new Error(OFFLINE_MSG);
+        const saved = state.drawsById[current.id];
+        if (saved && String(saved.pin) === pin && saved.drawerId !== saved.targetId) return saved;
+        if (saved) throw new Error('ALREADY_DRAWN');
       }
-      throw new Error('Сугалаа зэрэг хийгдэж байна. Дахин оролдоно уу.');
+      throw new Error('Сугалаа баталгаажаагүй. Дахин нэвтэрч шалгана уу.');
     }
 
     /* 6. SOUND */
@@ -1300,8 +1305,8 @@ function doPost(e){
       els.statTotal.textContent = ROSTER.length;
       els.statDrawn.textContent = drawn;
       els.statPending.textContent = Math.max(0, ROSTER.length - drawn);
-      els.statCrossPair.textContent = records.filter((r) => !r.isGoldenMonita && r.drawerGender && r.targetGender && r.drawerGender !== r.targetGender).length;
-      els.statGolden.textContent = records.filter((r) => r.isGoldenMonita).length;
+      els.statCrossPair.textContent = records.filter((r) => r.drawerGender && r.targetGender && r.drawerGender !== r.targetGender).length;
+      els.statGolden.textContent = records.filter((r) => r.isGoldenMonita).length / 2;
       if (!els.adminPanelModal.classList.contains('hidden')) renderAdminTable();
       if (state.rosterOpen || els.nameInput.value.trim()) renderSuggestionList(els.nameInput.value);
     }
@@ -1454,7 +1459,7 @@ function doPost(e){
       els.revealTargetName.textContent = record.target;
       els.revealTargetGender.textContent = record.targetGender || '';
       els.revealTargetGender.classList.toggle('hidden', !record.targetGender);
-      els.revealSubtitle.textContent = isGolden ? 'Та өөрийгөө сугаллаа' : 'Таны бэлэг өгөх хүн';
+      els.revealSubtitle.textContent = isGolden ? 'Та хоёр бие биеэ сугалсан байна' : 'Таны бэлэг өгөх хүн';
       els.revealCard.classList.remove('reveal-in');
       void els.revealCard.offsetWidth; // restart the hang-in animation
       els.revealCard.classList.add('reveal-in');
@@ -1602,6 +1607,9 @@ function doPost(e){
           return;
         }
         state.selectedStudent = student;
+        if (state.drawsById[student.id]?.targetId === student.id) {
+          showToast('Таны хуучин сугалаа дүрэмд нийцэхгүй байна. Админ засвар хийсний дараа дахин сугална уу.', 'error'); return;
+        }
         if (state.drawsById[student.id]) {
           els.verifyPinName.textContent = student.name;
           els.verifyPinError.classList.add('hidden');
