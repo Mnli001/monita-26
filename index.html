@@ -773,7 +773,7 @@ function doPost(e){
           </div>
           <div class="box" style="border-color:var(--line-strong)">
             <h4>Бүх сугалааг устгах</h4>
-            <p>30 сурагчийн сугалаа болон код бүгд бүрмөсөн устна.</p>
+            <p>Бүх сугалаа болон PIN устна. Оролцогчдын жагсаалт хэвээр үлдэнэ.</p>
             <button id="askResetAllBtn" type="button" class="btn btn-danger btn-sm">Бүгдийг устгах</button>
             <div id="confirmResetAllBox" class="confirm-row hidden" style="margin:14px 0 0">
               <span>Бүх сугалааг устгах уу? Үүнийг буцаах боломжгүй.</span>
@@ -1015,6 +1015,17 @@ function doPost(e){
       apiVersion = v;
       if (Array.isArray(data.roster)) applyRosterArray(data.roster);
       applyDrawsArray(data.draws);
+      if (!state.isSpinning && state.activeRecord) {
+        const current = state.drawsById[state.activeRecord.drawerId];
+        if (!current || current.targetId !== state.activeRecord.targetId || current.pin !== state.activeRecord.pin) {
+          resetToLogin();
+          showToast('Админ таны сугалааг шинэчилсэн байна. Дахин нэвтэрнэ үү.');
+        }
+      }
+      if (!state.isSpinning && state.selectedStudent && !ROSTER.some(p => p.id === state.selectedStudent.id)) {
+        resetToLogin();
+        showToast('Таны нэр жагсаалтаас хасагдсан байна.', 'error');
+      }
       return true;
     }
     function requestId() {
@@ -1404,6 +1415,7 @@ function doPost(e){
         setTimeout(() => {
           state.isSpinning = false;
           showRevealCard(record);
+          fetchDrawsFromSheet();
         }, 900);
       }
       requestAnimationFrame(frame);
