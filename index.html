@@ -320,6 +320,38 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
+  
+    /* Public reveal: separate from the private PIN workflow. */
+    .public-reveal { color:var(--red-deep); background:var(--paper); border:1px solid #fff; border-radius:24px; padding:24px 18px; margin:0 0 24px; box-shadow:0 18px 44px #500a1a55; overflow:hidden; position:relative; }
+    .public-reveal.reveal-in { animation:publicArrival .65s var(--ease) both; }
+    @keyframes publicArrival { from {opacity:0;transform:translateY(12px) scale(.98)} to {opacity:1;transform:none} }
+    .public-reveal h2 { font:400 clamp(27px,7.5vw,40px)/1.15 var(--display); text-align:center; margin:10px 0; letter-spacing:-.04em; }
+    .public-kicker { text-align:center;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#9e5b61; }
+    .public-ornament { display:flex;align-items:center;justify-content:center;gap:12px;color:var(--red);margin:0 0 13px; }
+    .public-ornament::before,.public-ornament::after { content:"";height:1px;background:#e8bcc4;width:56px; }
+    .public-intro { text-align:center;font-size:13px;color:#85535a;margin:0 0 18px; }
+    .public-metrics { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #efcdd3;border-radius:13px;overflow:hidden;margin-bottom:18px; }
+    .public-metrics div { text-align:center;padding:10px 3px;border-left:1px solid #efcdd3; }
+    .public-metrics div:first-child { border-left:0; }
+    .public-metrics strong {display:block;font-size:24px;line-height:1.2;font-family:var(--display);font-weight:400;}
+    .public-metrics small {font-size:10px;color:#85535a;}
+    .public-search {width:100%;border:1px solid #e6b8c0;background:#fff9fa;color:var(--red-deep);padding:12px 14px;border-radius:12px;outline:none;font:inherit;margin-bottom:14px;}
+    .public-search:focus-visible {outline:2px solid var(--red);outline-offset:2px;}
+    .public-section-title {font-size:12px;letter-spacing:.06em;font-weight:700;margin:14px 0 8px;color:#85535a;}
+    .public-rows {display:grid;gap:7px;}
+    .public-pair {display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);align-items:center;gap:5px;padding:11px 9px;border:1px solid #efcbd2;border-radius:11px;background:#fff9fa;font-size:13px;line-height:1.35;}
+    .public-pair span:first-child {font-weight:600;overflow-wrap:anywhere;}
+    .public-pair span:last-child {text-align:right;font-weight:700;overflow-wrap:anywhere;}
+    .public-arrow {text-align:center;color:#ad4757;font-size:18px;}
+    .public-golden {border:1px solid #c99b42;border-radius:15px;padding:12px 10px;background:linear-gradient(145deg,#fff5d9,#fffbf1);margin:0 0 15px;}
+    .public-golden .public-section-title {color:#815d22;text-align:center;margin:0 0 10px;}
+    .public-golden .public-pair {border-color:#e9d5a4;background:#fffdf6;color:#815d22;}
+    .public-golden .public-arrow {color:#a77d32;}
+    .public-pending {font-size:12px;color:#85535a;background:#f9e6e9;border-radius:11px;padding:12px;line-height:1.6;margin-top:14px;}
+    .public-empty {text-align:center;padding:12px 5px;color:#85535a;font-size:13px;}
+    .public-note {font-size:11px;color:#85535a;text-align:center;margin:16px 0 0;}
+    @media (prefers-reduced-motion:reduce){.public-reveal.reveal-in{animation:none}}
+
   </style>
 </head>
 
@@ -356,6 +388,22 @@
       <strong>Хүснэгттэй холбогдож чадсангүй</strong>
       Сугалаа одоогоор хадгалагдахгүй тул түр хүлээгээд хуудсаа шинэчилнэ үү. Удаан үргэлжилбэл админд хэлээрэй.
     </div>
+
+
+    <section id="publicRevealSection" class="public-reveal hidden" aria-labelledby="publicRevealTitle">
+      <div class="public-kicker">Secret Santa · 07.12.2026</div>
+      <h2 id="publicRevealTitle">Монита ил боллоо!</h2>
+      <div class="public-ornament" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8C7 8 4 6 6 3c2-2 5 0 6 5M12 8c5 0 8-2 6-5-2-2-5 0-6 5"/></svg></div>
+      <p class="public-intro">Нууц бэлэг солилцооны хослолууд</p>
+      <div class="public-metrics"><div><strong id="publicDrawn">0</strong><small>Сугалсан</small></div><div><strong id="publicGoldenCount">0</strong><small>Алтан хос</small></div><div><strong id="publicPendingCount">0</strong><small>Үлдсэн</small></div></div>
+      <input id="publicSearch" type="search" class="public-search" placeholder="Нэрээр хайх…" aria-label="Монита нэрээр хайх" autocomplete="off"/>
+      <div id="publicGoldenBox" class="public-golden hidden"><p class="public-section-title">✧ АЛТАН МОНИТА · БИЕ БИЕЭ СУГАЛСАН ✧</p><div id="publicGoldenRows" class="public-rows"></div></div>
+      <p class="public-section-title">БЭЛЭГ ӨГӨХ ХҮН → БЭЛЭГ АВАХ ХҮН</p>
+      <div id="publicPairRows" class="public-rows"></div>
+      <p id="publicEmpty" class="public-empty hidden">Тохирох нэр олдсонгүй.</p>
+      <div id="publicPendingBox" class="public-pending hidden"></div>
+      <p class="public-note">Мэдээлэл автоматаар шинэчлэгдэнэ · PIN код нийтэд харагдахгүй</p>
+    </section>
 
     <!-- STEP 1: NAME -->
     <section id="viewLogin" class="panel view-in">
@@ -705,10 +753,48 @@ function changed_(id) {
   if(id){var recent=recent_(); recent.push(id); p.setProperties({REVISION_V2:String(rev),RECENT_ADMIN_OPS_V2:JSON.stringify(recent.slice(-30))});}
   else p.setProperty("REVISION_V2",String(rev));
 }
+var REVEAL_AT_MS = new Date("2026-12-07T09:00:00+08:00").getTime();
+function publicReveal_(draws,roster,now){
+  if(now&lt;REVEAL_AT_MS)return null;
+  var names=new Map(roster.map(function(p){return [p.id,p.name];}));
+  var valid=draws.filter(function(d){return d.drawerId!==d.targetId &amp;&amp; names.has(d.drawerId) &amp;&amp; names.has(d.targetId);});
+  var by=new Map(valid.map(function(d){return [d.drawerId,d.targetId];}));
+  return {
+    pairs:valid.map(function(d){return {drawerId:d.drawerId,drawer:names.get(d.drawerId),targetId:d.targetId,target:names.get(d.targetId),isGoldenMonita:by.get(d.targetId)===d.drawerId};}),
+    pending:roster.filter(function(p){return !by.has(p.id);}).map(function(p){return {id:p.id,name:p.name};})
+  };
+}
+function publicRecord_(d){
+  return {drawerId:d.drawerId,drawer:d.drawer,drawerGender:d.drawerGender,targetId:d.targetId,target:d.target,targetGender:d.targetGender,isGoldenMonita:d.isGoldenMonita,timestamp:d.timestamp};
+}
 function snapshot_(ds,rs,status,extra){
   SpreadsheetApp.flush();
-  var out={status:status||"ok",apiVersion:API_VERSION,matchingVersion:3,revision:revision_(),draws:readDraws_(ds),roster:readRoster_(rs),settings:settings_(),recentAdminOps:recent_()};
+  var draws=readDraws_(ds),roster=readRoster_(rs),now=Date.now();
+  var out={status:status||"ok",apiVersion:API_VERSION,matchingVersion:3,revealVersion:1,revision:revision_(),
+    serverNow:now,revealAt:REVEAL_AT_MS,revealOpen:now&gt;=REVEAL_AT_MS,
+    draws:draws.map(function(d){return {drawerId:d.drawerId,invalidSelf:d.drawerId===d.targetId};}),
+    roster:roster,settings:settings_(),recentAdminOps:recent_(),
+    publicReveal:publicReveal_(draws,roster,now)};
   Object.keys(extra||{}).forEach(function(k){out[k]=extra[k];}); return out;
+}
+function privateSnapshot_(ds,rs,p){
+  if(!authorized_(p))return snapshot_(ds,rs,"unauthorized");
+  return snapshot_(ds,rs,"ok",{adminDraws:readDraws_(ds)});
+}
+// The public API never returns a PIN. Existing four-digit PINs are checked on the server.
+function ownSnapshot_(ds,rs,p){
+  var id=String(p.drawerId||""),pin=String(p.pin||"");
+  if(!/^[a-zA-Z0-9_-]{3,100}$/.test(id)||!/^\d{4}$/.test(pin))return snapshot_(ds,rs,"invalid_pin");
+  var d=readDraws_(ds).find(function(x){return x.drawerId===id;});
+  if(!d || d.drawerId===d.targetId)return snapshot_(ds,rs,"not_drawn");
+  var cache=CacheService.getScriptCache(),key="pin_attempt_"+id;
+  if(Number(cache.get(key)||0)&gt;=5)return snapshot_(ds,rs,"pin_rate_limited");
+  if(String(d.pin)!==pin){
+    cache.put(key,String(Number(cache.get(key)||0)+1),600);
+    return snapshot_(ds,rs,"invalid_pin");
+  }
+  cache.remove(key);
+  return snapshot_(ds,rs,"ok",{ownDraw:publicRecord_(d)});
 }
 function json_(v){return ContentService.createTextOutput(JSON.stringify(v)).setMimeType(ContentService.MimeType.JSON);}
 function authorized_(p){var secret=props_().getProperty("ADMIN_PASSCODE");return !!secret &amp;&amp; String(p.adminPasscode||"")===secret;}
@@ -760,9 +846,11 @@ function handle_(p){
   var ss=spreadsheet_(), ds=drawSheet_(ss), rs=rosterSheet_(ss,readDraws_(ds));
   var action=p.action||"get", list=readRoster_(rs), draws=readDraws_(ds);
   if(action==="get" || action==="test")return snapshot_(ds,rs);
+  if(action==="admin_snapshot")return privateSnapshot_(ds,rs,p);
+  if(action==="verify_draw" || action==="view_snapshot")return ownSnapshot_(ds,rs,p);
   if(action==="admin_login"){
     if(!props_().getProperty("ADMIN_PASSCODE"))return {status:"admin_not_configured",apiVersion:API_VERSION};
-    return {status:authorized_(p)?"ok":"unauthorized",apiVersion:API_VERSION};
+    return privateSnapshot_(ds,rs,p);
   }
   if(action==="draw"){
     var d=p.record||p, drawer=list.find(function(s){return s.id===d.drawerId;});
@@ -774,13 +862,15 @@ function handle_(p){
     var row=ds.getLastRow()+1;
     ds.getRange(row,9).setNumberFormat("@");
     ds.getRange(row,1,1,9).setValues([[drawer.id,Utilities.formatDate(new Date(),"Asia/Ulaanbaatar","yyyy.MM.dd HH:mm"),drawer.name,drawer.genderLabel,target.id,target.name,target.genderLabel,"Үгүй",String(d.pin)]]);
-    syncGoldenFlags_(ds); changed_(); return snapshot_(ds,rs);
+    syncGoldenFlags_(ds); changed_();
+    var saved=readDraws_(ds).find(function(x){return x.drawerId===drawer.id;});
+    return snapshot_(ds,rs,"ok",{ownDraw:publicRecord_(saved)});
   }
   if(["add_student","remove_student","reset_one","reset_all","set_settings","set_pass"].indexOf(action)===-1)return {status:"unsupported_action",apiVersion:API_VERSION};
   if(!authorized_(p))return {status:"unauthorized",apiVersion:API_VERSION};
   var req=String(p.requestId||"");
   if(!/^[a-zA-Z0-9_-]{12,100}$/.test(req))return {status:"invalid_request",apiVersion:API_VERSION};
-  if(recent_().indexOf(req)!==-1)return snapshot_(ds,rs);
+  if(recent_().indexOf(req)!==-1)return privateSnapshot_(ds,rs,p);
   if(action==="add_student"){
     var name=String(p.name||"").trim().replace(/\s+/g," "), id=String(p.id||"");
     if(!name || name.length&gt;100 || !/^[А-Яа-яӨөҮүЁё\-\s]+$/.test(name) || !/^[a-zA-Z0-9_-]{3,100}$/.test(id))return {status:"invalid_student",apiVersion:API_VERSION};
@@ -808,7 +898,7 @@ function handle_(p){
     props_().setProperty("ADMIN_PASSCODE",pass);
   }
   if(action==="remove_student" || action==="reset_one" || action==="reset_all")syncGoldenFlags_(ds);
-  changed_(req); return snapshot_(ds,rs);
+  changed_(req); return snapshot_(ds,rs,"ok",{adminDraws:readDraws_(ds)});
 }
 function locked_(p){
   var lock=LockService.getScriptLock();
@@ -952,12 +1042,15 @@ function doPost(e){
     /* 3. COUNTDOWN (2026-12-07 09:00 Ulaanbaatar) */
     const REVEAL_TARGET_MS = new Date('2026-12-07T09:00:00+08:00').getTime();
     function updateCountdown() {
-      const diff = REVEAL_TARGET_MS - Date.now();
+      const diff = REVEAL_TARGET_MS - (Date.now() + serverOffset);
       if (diff <= 0) {
         els.countdownGrid.classList.add('hidden');
         els.countdownDoneBanner.classList.remove('hidden');
+        els.countdownDoneBanner.textContent = publicRevealData ? 'Өнөөдөр бэлгээ гардуулах өдөр!' : 'Зарлах мэдээллийг шалгаж байна…';
         return;
       }
+      els.countdownGrid.classList.remove('hidden');
+      els.countdownDoneBanner.classList.add('hidden');
       const t = Math.floor(diff / 1000);
       const pad = (n) => String(n).padStart(2, '0');
       els.cdDays.textContent = pad(Math.floor(t / 86400));
@@ -973,9 +1066,10 @@ function doPost(e){
     const LS_ROSTER_KEY = 'monita2026_roster_v1';
     const OFFLINE_MSG = 'Хүснэгттэй холбогдож чадсангүй. Сугалаа хадгалагдаагүй тул дахин оролдоно уу.';
 
-    let adminCredential = '', mutationBusy = false, readInFlight = null, appliedRevision = -1, apiVersion = 0, matchingVersion = 0;
+    let adminCredential = '', mutationBusy = false, readInFlight = null, appliedRevision = -1, apiVersion = 0, matchingVersion = 0, revealVersion = 0, serverOffset = 0, publicRevealData = null, revealSignature = '', verifyBusy = false;
     const state = {
       drawsById: {},
+      adminDrawsById: {},
       settings: { webhookUrl: GOOGLE_SHEET_API_URL, allowGoldenMonita: true },
       sheetOnline: null,
       selectedStudent: null,
@@ -1008,7 +1102,7 @@ function doPost(e){
         target: raw.target || raw.receiver || '',
         targetGender: raw.targetGender || raw.receiverGender || '',
         pin: String(raw.pin || ''),
-        isGoldenMonita: false,
+        isGoldenMonita: Boolean(raw.isGoldenMonita),
         timestamp: raw.timestamp || ''
       };
     }
@@ -1029,12 +1123,8 @@ function doPost(e){
         if (saved && typeof saved === 'object') {
           state.settings = { ...state.settings, webhookUrl: GOOGLE_SHEET_API_URL }; saveLocalSettings();
         }
-        const draws = JSON.parse(localStorage.getItem(LS_DRAWS_KEY) || 'null');
-        if (draws && typeof draws === 'object') {
-          const map = {};
-          Object.entries(draws).forEach(([k, v]) => { map[k] = normalizeRecord(v); });
-          state.drawsById = map;
-        }
+        // Remove old versions' sensitive cached PINs and assignments.
+        localStorage.removeItem(LS_DRAWS_KEY);
       } catch (err) {
         console.warn('localStorage load warning:', err);
       }
@@ -1045,9 +1135,7 @@ function doPost(e){
       ROSTER.forEach((s, i) => { s.num = i + 1; });
       try { localStorage.setItem(LS_ROSTER_KEY, JSON.stringify(ROSTER)); } catch (err) { console.warn(err); }
     }
-    function saveLocalDraws() {
-      try { localStorage.setItem(LS_DRAWS_KEY, JSON.stringify(state.drawsById)); } catch (err) { console.warn(err); }
-    }
+    function saveLocalDraws() { try { localStorage.removeItem(LS_DRAWS_KEY); } catch (_) {} }
     function saveLocalSettings() {
       try { localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(state.settings)); } catch (err) { console.warn(err); }
     }
@@ -1067,38 +1155,74 @@ function doPost(e){
       saveLocalRoster();
     }
 
+    function renderPublicReveal(data) {
+      const section = $('publicRevealSection');
+      if (!data || !Array.isArray(data.pairs) || !Array.isArray(data.pending)) {
+        publicRevealData = null; revealSignature = ''; section.classList.add('hidden'); return;
+      }
+      const first = !publicRevealData;
+      const signature = JSON.stringify(data);
+      publicRevealData = data;
+      section.classList.remove('hidden');
+      if (first) section.classList.add('reveal-in');
+      if (signature === revealSignature && !first) return;
+      revealSignature = signature;
+      renderPublicRows();
+    }
+    function renderPublicRows() {
+      if (!publicRevealData) return;
+      const pairs=publicRevealData.pairs, pending=publicRevealData.pending;
+      const by=new Map(pairs.map(p=>[p.drawerId,p]));
+      const golden=pairs.filter(p=>p.isGoldenMonita && p.drawerId<p.targetId && by.get(p.targetId)?.targetId===p.drawerId);
+      const ordinary=pairs.filter(p=>!p.isGoldenMonita);
+      const q=normalizeName($('publicSearch').value);
+      const match=p=>!q||normalizeName(p.drawer).includes(q)||normalizeName(p.target).includes(q);
+      const row=(p,arrow)=>'<div class="public-pair"><span>'+escapeHTML(p.drawer)+'</span><span class="public-arrow" aria-hidden="true">'+arrow+'</span><span>'+escapeHTML(p.target)+'</span></div>';
+      const g=golden.filter(match), o=ordinary.filter(match);
+      $('publicDrawn').textContent=pairs.length;
+      $('publicGoldenCount').textContent=golden.length;
+      $('publicPendingCount').textContent=pending.length;
+      $('publicGoldenBox').classList.toggle('hidden',!g.length);
+      $('publicGoldenRows').innerHTML=g.map(p=>row(p,'↔')).join('');
+      $('publicPairRows').innerHTML=o.map(p=>row(p,'→')).join('');
+      $('publicEmpty').classList.toggle('hidden',Boolean(g.length||o.length));
+      $('publicPendingBox').classList.toggle('hidden',!pending.length);
+      $('publicPendingBox').textContent=pending.length?'Сугалаагүй ('+pending.length+'): '+pending.map(p=>p.name).join(', '):'';
+    }
     function applySnapshot(data) {
-      if (!data || !Array.isArray(data.draws)) return false;
-      const v = Number(data.apiVersion || 1);
-      if (apiVersion >= 2 && v < 2) return false;
-      if (v >= 2) {
-        const rev = Number(data.revision);
-        if (!Number.isFinite(rev) || rev < appliedRevision) return false;
-        appliedRevision = rev;
-        if (data.settings && typeof data.settings.allowGoldenMonita === 'boolean') {
-          state.settings.allowGoldenMonita = data.settings.allowGoldenMonita;
-          els.goldenToggleCheckbox.checked = state.settings.allowGoldenMonita;
-        }
+      if (!data || data.revealVersion !== 1 || !Array.isArray(data.draws)) return false;
+      const rev=Number(data.revision);
+      if (!Number.isFinite(rev)||rev<appliedRevision)return false;
+      appliedRevision=rev; apiVersion=Number(data.apiVersion||0); matchingVersion=Number(data.matchingVersion||0); revealVersion=1;
+      if(Number.isFinite(data.serverNow))serverOffset=data.serverNow-Date.now();
+      if(data.settings&&typeof data.settings.allowGoldenMonita==='boolean'){
+        state.settings.allowGoldenMonita=data.settings.allowGoldenMonita;
+        els.goldenToggleCheckbox.checked=state.settings.allowGoldenMonita;
       }
-      apiVersion = v;
-      matchingVersion = Number(data.matchingVersion || 0);
-      if (Array.isArray(data.roster)) applyRosterArray(data.roster);
+      if(Array.isArray(data.roster))applyRosterArray(data.roster);
+      if(adminCredential && Array.isArray(data.adminDraws)){
+        state.adminDrawsById=Object.fromEntries(data.adminDraws.map(r=>[r.drawerId,normalizeRecord(r)]));
+      }
       applyDrawsArray(data.draws);
-      if (!state.isSpinning && state.activeRecord) {
-        const current = state.drawsById[state.activeRecord.drawerId];
-        if (!current || current.targetId !== state.activeRecord.targetId || current.pin !== state.activeRecord.pin) {
-          resetToLogin();
-          showToast('Админ таны сугалааг шинэчилсэн байна. Дахин нэвтэрнэ үү.');
-        } else if (current.isGoldenMonita !== state.activeRecord.isGoldenMonita) {
-          state.activeRecord = current;
-          els.revealCard.classList.toggle('is-golden', current.isGoldenMonita);
-          els.goldenBadgeWrap.classList.toggle('hidden', !current.isGoldenMonita);
-          els.revealSubtitle.textContent = current.isGoldenMonita ? 'Та хоёр бие биеэ сугалсан байна' : 'Таны бэлэг өгөх хүн';
+      renderPublicReveal(data.revealOpen===true?data.publicReveal:null);
+      updateCountdown();
+      if(!state.isSpinning && state.activeRecord){
+        const active=state.activeRecord, status=state.drawsById[active.drawerId];
+        if(!status||status.invalidSelf||data.status==='not_drawn'||data.status==='invalid_pin'||data.status==='pin_rate_limited'){
+          resetToLogin(); showToast('Таны сугалааг шинэчилсэн байна. Дахин нэвтэрнэ үү.');
+        }else if(data.ownDraw && data.ownDraw.drawerId===active.drawerId){
+          const next={...normalizeRecord(data.ownDraw),pin:active.pin};
+          if(next.targetId!==active.targetId){resetToLogin();showToast('Таны сугалааг шинэчилсэн байна. Дахин нэвтэрнэ үү.');}
+          else if(next.isGoldenMonita!==active.isGoldenMonita){
+            state.activeRecord=next;
+            els.revealCard.classList.toggle('is-golden',next.isGoldenMonita);
+            els.goldenBadgeWrap.classList.toggle('hidden',!next.isGoldenMonita);
+            els.revealSubtitle.textContent=next.isGoldenMonita?'Та хоёр бие биеэ сугалсан байна':'Таны бэлэг өгөх хүн';
+          }
         }
       }
-      if (!state.isSpinning && state.selectedStudent && !ROSTER.some(p => p.id === state.selectedStudent.id)) {
-        resetToLogin();
-        showToast('Таны нэр жагсаалтаас хасагдсан байна.', 'error');
+      if(!state.isSpinning && state.selectedStudent&&!ROSTER.some(p=>p.id===state.selectedStudent.id)){
+        resetToLogin();showToast('Таны нэр жагсаалтаас хасагдсан байна.','error');
       }
       return true;
     }
@@ -1119,7 +1243,7 @@ function doPost(e){
         offline:OFFLINE_MSG
       };
       showToast(messages[err.message] || ('Үйлдэл амжилтгүй: '+err.message), 'error');
-      if (err.message === 'unauthorized') { adminCredential=''; els.adminPanelModal.classList.add('hidden'); }
+      if (err.message === 'unauthorized') { adminCredential=''; state.adminDrawsById={}; els.adminTableBody.replaceChildren(); els.adminPanelModal.classList.add('hidden'); }
     }
     async function adminMutation(action,data) {
       if (mutationBusy) throw new Error('Өөр үйлдэл боловсруулагдаж байна.');
@@ -1131,7 +1255,7 @@ function doPost(e){
       try {
         if (readInFlight) await readInFlight;
         if (!(await fetchDrawsFromSheet(true))) throw new Error('offline');
-        if (apiVersion<2) throw new Error('backend_old');
+        if (apiVersion<2 || revealVersion!==1) throw new Error('backend_old');
         const res=await postToSheet({...data,action,requestId:req,adminPasscode:adminCredential});
         if (res && res.status==='ok' && Array.isArray(res.recentAdminOps) && res.recentAdminOps.includes(req)) {
           applySnapshot(res); return;
@@ -1146,16 +1270,9 @@ function doPost(e){
     }
 
     function applyDrawsArray(list) {
-      if (!Array.isArray(list)) return;
-      const map = {};
-      list.forEach((item) => {
-        const rec = normalizeRecord(item);
-        if (rec.drawerId) map[rec.drawerId] = rec;
-      });
-      Object.values(map).forEach(r => { r.isGoldenMonita = r.drawerId !== r.targetId && map[r.targetId]?.targetId === r.drawerId; });
-      state.drawsById = map;
-      saveLocalDraws();
-      updateStatsUI();
+      if(!Array.isArray(list))return;
+      state.drawsById=Object.fromEntries(list.filter(r=>r.drawerId).map(r=>[r.drawerId,{drawerId:r.drawerId,invalidSelf:Boolean(r.invalidSelf)}]));
+      saveLocalDraws();updateStatsUI();
     }
 
     function setSheetStatus(online) {
@@ -1176,10 +1293,17 @@ function doPost(e){
         const controller=new AbortController();
         const timer=setTimeout(()=>controller.abort(),18000);
         try {
-          const res=await fetch(`${url}${url.includes('?')?'&':'?'}t=${Date.now()}`,{redirect:'follow',credentials:'omit',cache:'no-store',signal:controller.signal});
-          const data=await res.json();
-          if (data.status!=='ok' || !Array.isArray(data.draws)) throw new Error(data.message||'bad response');
-          applySnapshot(data); setSheetStatus(true); return data;
+          let data;
+          if(adminCredential) data=await postToSheet({action:'admin_snapshot',adminPasscode:adminCredential});
+          else if(state.activeRecord) data=await postToSheet({action:'view_snapshot',drawerId:state.activeRecord.drawerId,pin:state.activeRecord.pin});
+          else {
+            const res=await fetch(`${url}${url.includes('?')?'&':'?'}t=${Date.now()}`,{redirect:'follow',credentials:'omit',cache:'no-store',signal:controller.signal});
+            data=await res.json();
+          }
+          if(!data||data.revealVersion!==1){setSheetStatus(false);return null;}
+          if(data.status==='unauthorized'){adminCredential='';state.adminDrawsById={};els.adminPanelModal.classList.add('hidden');showToast('Админы эрх хүчингүй болсон.','error');}
+          if(!Array.isArray(data.draws))throw new Error(data.message||'bad response');
+          applySnapshot(data);setSheetStatus(true);return data;
         } catch(err) { setSheetStatus(false); console.warn('Google Sheets fetch failed:',err); return null; }
         finally { clearTimeout(timer); }
       })();
@@ -1201,24 +1325,20 @@ function doPost(e){
 
     /* 5. MATCHING (cross-gender priority + Golden Monita) */
     // The deployed server chooses the recipient while holding its script lock.
-    async function executeAtomicDraw(drawer, pin) {
-      if (!hasSheet() || !(await fetchDrawsFromSheet(true))) throw new Error(OFFLINE_MSG);
-      if (matchingVersion < 3) throw new Error('Сугалааны шинэ дүрэм Deploy хийгдээгүй байна. Админтай холбогдоно уу.');
-      const current = ROSTER.find(s => s.id === drawer.id);
-      if (!current) throw new Error('Таны нэр жагсаалтаас хасагдсан байна.');
-      if (state.drawsById[current.id]) throw new Error('ALREADY_DRAWN');
-      const res = await postToSheet({action:'draw', record:{drawerId:current.id, pin}});
-      if (!res) throw new Error(OFFLINE_MSG);
+    async function executeAtomicDraw(drawer,pin){
+      if(!hasSheet()||!(await fetchDrawsFromSheet(true)))throw new Error(OFFLINE_MSG);
+      if(matchingVersion<3||revealVersion!==1)throw new Error('Серверийн шинэ хувилбарыг Deploy хийнэ үү.');
+      const current=ROSTER.find(s=>s.id===drawer.id);
+      if(!current)throw new Error('Таны нэр жагсаалтаас хасагдсан байна.');
+      if(state.drawsById[current.id])throw new Error('ALREADY_DRAWN');
+      let res=await postToSheet({action:'draw',record:{drawerId:current.id,pin}});
+      if(!res)throw new Error(OFFLINE_MSG);
+      if(res.fallback)res=await postToSheet({action:'verify_draw',drawerId:current.id,pin});
       applySnapshot(res);
-      if (res.status === 'already_drawn') throw new Error('ALREADY_DRAWN');
-      if (res.status === 'drawer_missing') throw new Error('Таны нэр жагсаалтаас хасагдсан байна.');
-      if (res.status === 'no_valid_match') throw new Error('Дүрэмд нийцэх хүн үлдсэнгүй. Админтай холбогдоно уу.');
-      if (res.status === 'ok' || res.fallback) {
-        if (res.fallback && !(await fetchDrawsFromSheet(true))) throw new Error(OFFLINE_MSG);
-        const saved = state.drawsById[current.id];
-        if (saved && String(saved.pin) === pin && saved.drawerId !== saved.targetId) return saved;
-        if (saved) throw new Error('ALREADY_DRAWN');
-      }
+      if(res.status==='already_drawn')throw new Error('ALREADY_DRAWN');
+      if(res.status==='drawer_missing')throw new Error('Таны нэр жагсаалтаас хасагдсан байна.');
+      if(res.status==='no_valid_match')throw new Error('Дүрэмд нийцэх хүн үлдсэнгүй. Админтай холбогдоно уу.');
+      if(res.status==='ok'&&res.ownDraw&&res.ownDraw.drawerId===current.id&&res.ownDraw.targetId!==current.id)return {...normalizeRecord(res.ownDraw),pin};
       throw new Error('Сугалаа баталгаажаагүй. Дахин нэвтэрч шалгана уу.');
     }
 
@@ -1297,8 +1417,8 @@ function doPost(e){
 
     /* 8. STATS + SUGGESTIONS */
     function updateStatsUI() {
-      const records = Object.values(state.drawsById);
-      const drawn = records.length;
+      const records = Object.values(state.adminDrawsById);
+      const drawn = Object.keys(state.drawsById).length;
       els.headerDrawnCount.textContent = drawn;
       els.headerTotalCount.textContent = ROSTER.length;
       els.adminHeaderBadge.textContent = `${drawn} / ${ROSTER.length}`;
@@ -1493,7 +1613,7 @@ function doPost(e){
       }
       const blur = state.adminPrivacyClear ? 'privacy-blur is-clear' : 'privacy-blur';
       els.adminTableBody.innerHTML = rows.map((s) => {
-        const r = state.drawsById[s.id];
+        const r = state.adminDrawsById[s.id];
         return `<tr>
           <td class="dim">${String(s.num).padStart(2, '0')}</td>
           <td style="font-weight:600">${escapeHTML(s.name)}</td>
@@ -1514,7 +1634,7 @@ function doPost(e){
       const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
       const header = ['#', 'Нэр', 'Хүйс', 'Төлөв', 'Сугалсан хүн', 'Хүлээн авагч хүйс', 'Алтан Монита', 'Код', 'Цаг'];
       const lines = ROSTER.map((s) => {
-        const r = state.drawsById[s.id];
+        const r = state.adminDrawsById[s.id];
         return [s.num, q(s.name), q(s.genderLabel), q(r ? 'Сугалсан' : 'Үлдсэн'), q(r ? r.target : ''), q(r ? r.targetGender : ''), q(r ? (r.isGoldenMonita ? 'Тийм' : 'Үгүй') : ''), q(r ? r.pin : ''), q(r ? r.timestamp : '')].join(',');
       });
       const blob = new Blob(['﻿' + [header.join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
@@ -1548,6 +1668,7 @@ function doPost(e){
 
     /* 13. EVENTS */
     function bindEvents() {
+      $('publicSearch').addEventListener('input',renderPublicRows);
       els.soundToggleBtn.addEventListener('click', () => {
         state.muted = !state.muted;
         els.soundOnIcon.classList.toggle('hidden', state.muted);
@@ -1607,7 +1728,7 @@ function doPost(e){
           return;
         }
         state.selectedStudent = student;
-        if (state.drawsById[student.id]?.targetId === student.id) {
+        if (state.drawsById[student.id]?.invalidSelf) {
           showToast('Таны хуучин сугалаа дүрэмд нийцэхгүй байна. Админ засвар хийсний дараа дахин сугална уу.', 'error'); return;
         }
         if (state.drawsById[student.id]) {
@@ -1636,21 +1757,25 @@ function doPost(e){
       els.confirmCreatePinBtn.addEventListener('click', submitCreatePin);
       els.backFromCreatePinBtn.addEventListener('click', () => switchView('login'));
 
-      const submitVerifyPin = () => {
-        const pin = getPinString(els.verifyPinBoxes);
-        const rec = state.selectedStudent && state.drawsById[state.selectedStudent.id];
-        if (!rec) { resetToLogin(); return; }
-        if (pin.length === 4 && pin === String(rec.pin)) {
-          els.verifyPinError.classList.add('hidden');
-          playRevealChime(rec.isGoldenMonita);
-          showRevealCard(rec);
-        } else {
-          els.verifyPinError.classList.remove('hidden');
-          els.verifyPinGroup.classList.remove('animate-shake');
-          void els.verifyPinGroup.offsetWidth;
-          els.verifyPinGroup.classList.add('animate-shake');
-          clearPinInputs(els.verifyPinBoxes);
-        }
+      const submitVerifyPin=async()=>{
+        const pin=getPinString(els.verifyPinBoxes),student=state.selectedStudent;
+        if(verifyBusy||!student||pin.length!==4)return;
+        verifyBusy=true;els.confirmVerifyPinBtn.disabled=true;
+        try{
+          const res=await postToSheet({action:'verify_draw',drawerId:student.id,pin});
+          if(!res||res.fallback)throw new Error(OFFLINE_MSG);
+          if(state.selectedStudent?.id!==student.id)return;
+          applySnapshot(res);
+          if(res.status==='ok'&&res.ownDraw){
+            els.verifyPinError.classList.add('hidden');playRevealChime(res.ownDraw.isGoldenMonita);
+            showRevealCard({...normalizeRecord(res.ownDraw),pin});
+          }else if(res.status==='pin_rate_limited')showToast('Олон удаа буруу код оруулсан. 10 минутын дараа оролдоно уу.','error');
+          else if(res.status==='not_drawn'){resetToLogin();showToast('Сугалаа шинэчлэгдсэн байна.');}
+          else{
+            els.verifyPinError.classList.remove('hidden');els.verifyPinGroup.classList.remove('animate-shake');void els.verifyPinGroup.offsetWidth;els.verifyPinGroup.classList.add('animate-shake');clearPinInputs(els.verifyPinBoxes);
+          }
+        }catch(err){showToast(err.message||OFFLINE_MSG,'error');}
+        finally{verifyBusy=false;els.confirmVerifyPinBtn.disabled=false;}
       };
       bindPinInputs(els.verifyPinBoxes, submitVerifyPin);
       els.toggleVerifyPinVisBtn.addEventListener('click', () => togglePinType(els.verifyPinBoxes, els.toggleVerifyPinVisBtn));
@@ -1681,11 +1806,11 @@ function doPost(e){
         els.submitAdminGateBtn.disabled=true;
         try{
           if(!(await fetchDrawsFromSheet()))throw new Error('offline');
-          if(apiVersion<2)throw new Error('backend_old');
+          if(apiVersion<2||revealVersion!==1)throw new Error('backend_old');
           const res=await postToSheet({action:'admin_login',adminPasscode:pass});
           if(!res||res.fallback)throw new Error('offline');
           if(res.status!=='ok')throw new Error(res.status||'unauthorized');
-          adminCredential=pass; els.adminPassInput.value='';
+          adminCredential=pass; applySnapshot(res); els.adminPassInput.value='';
           els.adminGateModal.classList.add('hidden');
           els.webhookUrlInput.value=getSheetUrl();
           els.goldenToggleCheckbox.checked=state.settings.allowGoldenMonita;
@@ -1697,11 +1822,11 @@ function doPost(e){
       };
       els.submitAdminGateBtn.addEventListener('click', tryAdminLogin);
       els.adminPassInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryAdminLogin(); });
-      els.closeAdminPanelBtn.addEventListener('click', () => {adminCredential='';els.adminPanelModal.classList.add('hidden');});
+      els.closeAdminPanelBtn.addEventListener('click', () => {adminCredential='';state.adminDrawsById={};els.adminTableBody.replaceChildren();els.adminPanelModal.classList.add('hidden');});
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         els.adminGateModal.classList.add('hidden');
-        els.adminPanelModal.classList.add('hidden');
+        adminCredential='';state.adminDrawsById={};els.adminTableBody.replaceChildren();els.adminPanelModal.classList.add('hidden');
       });
 
       els.goldenToggleCheckbox.addEventListener('change',async(e)=>{
