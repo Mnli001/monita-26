@@ -23,3 +23,6 @@ Secret Santa веб апп. Frontend: index.html. Shared backend: apps-script/Co
 
 ## Checks
 Frontend/backend JavaScript syntax checked; backend mocked in-memory tests: migration, add/remove, unauthorized reset, idempotent add, reset one/all, global setting, invalid drawer, leading-zero PIN, duplicate target. Live deployment and multi-device testing require the Apps Script redeploy above.
+
+## Golden Monita rule correction
+A Golden Monita is a reciprocal pair (A draws B, B draws A), not a self-draw. No new self-draws are allowed. Redeploy the existing Apps Script deployment using the latest Code.gs (matchingVersion 3). To repair legacy self-draws only, select `repairLegacySelfDraws` in the Apps Script editor and click Run once: it creates a hidden backup sheet, removes only invalid self-draw rows, recomputes reciprocal flags, and preserves all other draw targets and PINs. The affected participants create new PINs and redraw. Existing valid participants log in normally. The optional Golden Monita toggle permits or prevents new reciprocal pairs; existing valid pairs remain intact. The new frontend blocks new draws until matchingVersion 3 is deployed.
