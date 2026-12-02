@@ -128,10 +128,48 @@ function changed_(id) {
   if(id){var recent=recent_(); recent.push(id); p.setProperties({REVISION_V2:String(rev),RECENT_ADMIN_OPS_V2:JSON.stringify(recent.slice(-30))});}
   else p.setProperty("REVISION_V2",String(rev));
 }
+var REVEAL_AT_MS = new Date("2026-12-07T09:00:00+08:00").getTime();
+function publicReveal_(draws,roster,now){
+  if(now<REVEAL_AT_MS)return null;
+  var names=new Map(roster.map(function(p){return [p.id,p.name];}));
+  var valid=draws.filter(function(d){return d.drawerId!==d.targetId && names.has(d.drawerId) && names.has(d.targetId);});
+  var by=new Map(valid.map(function(d){return [d.drawerId,d.targetId];}));
+  return {
+    pairs:valid.map(function(d){return {drawerId:d.drawerId,drawer:names.get(d.drawerId),targetId:d.targetId,target:names.get(d.targetId),isGoldenMonita:by.get(d.targetId)===d.drawerId};}),
+    pending:roster.filter(function(p){return !by.has(p.id);}).map(function(p){return {id:p.id,name:p.name};})
+  };
+}
+function publicRecord_(d){
+  return {drawerId:d.drawerId,drawer:d.drawer,drawerGender:d.drawerGender,targetId:d.targetId,target:d.target,targetGender:d.targetGender,isGoldenMonita:d.isGoldenMonita,timestamp:d.timestamp};
+}
 function snapshot_(ds,rs,status,extra){
   SpreadsheetApp.flush();
-  var out={status:status||"ok",apiVersion:API_VERSION,matchingVersion:3,revision:revision_(),draws:readDraws_(ds),roster:readRoster_(rs),settings:settings_(),recentAdminOps:recent_()};
+  var draws=readDraws_(ds),roster=readRoster_(rs),now=Date.now();
+  var out={status:status||"ok",apiVersion:API_VERSION,matchingVersion:3,revealVersion:1,revision:revision_(),
+    serverNow:now,revealAt:REVEAL_AT_MS,revealOpen:now>=REVEAL_AT_MS,
+    draws:draws.map(function(d){return {drawerId:d.drawerId,invalidSelf:d.drawerId===d.targetId};}),
+    roster:roster,settings:settings_(),recentAdminOps:recent_(),
+    publicReveal:publicReveal_(draws,roster,now)};
   Object.keys(extra||{}).forEach(function(k){out[k]=extra[k];}); return out;
+}
+function privateSnapshot_(ds,rs,p){
+  if(!authorized_(p))return snapshot_(ds,rs,"unauthorized");
+  return snapshot_(ds,rs,"ok",{adminDraws:readDraws_(ds)});
+}
+// The public API never returns a PIN. Existing four-digit PINs are checked on the server.
+function ownSnapshot_(ds,rs,p){
+  var id=String(p.drawerId||""),pin=String(p.pin||"");
+  if(!/^[a-zA-Z0-9_-]{3,100}$/.test(id)||!/^\d{4}$/.test(pin))return snapshot_(ds,rs,"invalid_pin");
+  var d=readDraws_(ds).find(function(x){return x.drawerId===id;});
+  if(!d || d.drawerId===d.targetId)return snapshot_(ds,rs,"not_drawn");
+  var cache=CacheService.getScriptCache(),key="pin_attempt_"+id;
+  if(Number(cache.get(key)||0)>=5)return snapshot_(ds,rs,"pin_rate_limited");
+  if(String(d.pin)!==pin){
+    cache.put(key,String(Number(cache.get(key)||0)+1),600);
+    return snapshot_(ds,rs,"invalid_pin");
+  }
+  cache.remove(key);
+  return snapshot_(ds,rs,"ok",{ownDraw:publicRecord_(d)});
 }
 function json_(v){return ContentService.createTextOutput(JSON.stringify(v)).setMimeType(ContentService.MimeType.JSON);}
 function authorized_(p){var secret=props_().getProperty("ADMIN_PASSCODE");return !!secret && String(p.adminPasscode||"")===secret;}
@@ -183,9 +221,11 @@ function handle_(p){
   var ss=spreadsheet_(), ds=drawSheet_(ss), rs=rosterSheet_(ss,readDraws_(ds));
   var action=p.action||"get", list=readRoster_(rs), draws=readDraws_(ds);
   if(action==="get" || action==="test")return snapshot_(ds,rs);
+  if(action==="admin_snapshot")return privateSnapshot_(ds,rs,p);
+  if(action==="verify_draw" || action==="view_snapshot")return ownSnapshot_(ds,rs,p);
   if(action==="admin_login"){
     if(!props_().getProperty("ADMIN_PASSCODE"))return {status:"admin_not_configured",apiVersion:API_VERSION};
-    return {status:authorized_(p)?"ok":"unauthorized",apiVersion:API_VERSION};
+    return privateSnapshot_(ds,rs,p);
   }
   if(action==="draw"){
     var d=p.record||p, drawer=list.find(function(s){return s.id===d.drawerId;});
@@ -197,13 +237,15 @@ function handle_(p){
     var row=ds.getLastRow()+1;
     ds.getRange(row,9).setNumberFormat("@");
     ds.getRange(row,1,1,9).setValues([[drawer.id,Utilities.formatDate(new Date(),"Asia/Ulaanbaatar","yyyy.MM.dd HH:mm"),drawer.name,drawer.genderLabel,target.id,target.name,target.genderLabel,"Үгүй",String(d.pin)]]);
-    syncGoldenFlags_(ds); changed_(); return snapshot_(ds,rs);
+    syncGoldenFlags_(ds); changed_();
+    var saved=readDraws_(ds).find(function(x){return x.drawerId===drawer.id;});
+    return snapshot_(ds,rs,"ok",{ownDraw:publicRecord_(saved)});
   }
   if(["add_student","remove_student","reset_one","reset_all","set_settings","set_pass"].indexOf(action)===-1)return {status:"unsupported_action",apiVersion:API_VERSION};
   if(!authorized_(p))return {status:"unauthorized",apiVersion:API_VERSION};
   var req=String(p.requestId||"");
   if(!/^[a-zA-Z0-9_-]{12,100}$/.test(req))return {status:"invalid_request",apiVersion:API_VERSION};
-  if(recent_().indexOf(req)!==-1)return snapshot_(ds,rs);
+  if(recent_().indexOf(req)!==-1)return privateSnapshot_(ds,rs,p);
   if(action==="add_student"){
     var name=String(p.name||"").trim().replace(/\s+/g," "), id=String(p.id||"");
     if(!name || name.length>100 || !/^[А-Яа-яӨөҮүЁё\-\s]+$/.test(name) || !/^[a-zA-Z0-9_-]{3,100}$/.test(id))return {status:"invalid_student",apiVersion:API_VERSION};
@@ -231,7 +273,7 @@ function handle_(p){
     props_().setProperty("ADMIN_PASSCODE",pass);
   }
   if(action==="remove_student" || action==="reset_one" || action==="reset_all")syncGoldenFlags_(ds);
-  changed_(req); return snapshot_(ds,rs);
+  changed_(req); return snapshot_(ds,rs,"ok",{adminDraws:readDraws_(ds)});
 }
 function locked_(p){
   var lock=LockService.getScriptLock();
