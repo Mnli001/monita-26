@@ -678,7 +678,7 @@ function changed_(id) {
 }
 function snapshot_(ds,rs,status,extra){
   SpreadsheetApp.flush();
-  var out={status:status||"ok",apiVersion:API_VERSION,revision:revision_(),draws:readDraws_(ds),roster:readRoster_(rs),settings:settings_(),recentAdminOps:recent_()};
+  var out={status:status||"ok",apiVersion:API_VERSION,matchingVersion:2,revision:revision_(),draws:readDraws_(ds),roster:readRoster_(rs),settings:settings_(),recentAdminOps:recent_()};
   Object.keys(extra||{}).forEach(function(k){out[k]=extra[k];}); return out;
 }
 function json_(v){return ContentService.createTextOutput(JSON.stringify(v)).setMimeType(ContentService.MimeType.JSON);}
@@ -689,6 +689,29 @@ function deleteMatching_(sh,predicate,width){
   for(var i=rows.length-1;i&gt;=0;i--)if(predicate(rows[i])){sh.deleteRow(i+2);count++;}
   return count;
 }
+// Return a random available recipient, preferring opposite gender, without stranding the last giver.
+function chooseRecipient_(drawer,list,draws,allowGolden) {
+  var usedTargets=new Set(draws.map(function(d){return d.targetId;}));
+  var usedGivers=new Set(draws.map(function(d){return d.drawerId;}));
+  var targets=list.filter(function(p){return !usedTargets.has(p.id);});
+  var givers=list.filter(function(p){return p.id!==drawer.id &amp;&amp; !usedGivers.has(p.id);});
+  var goldenCount=draws.filter(function(d){return d.drawerId===d.targetId;}).length;
+  var goldenAllowed=allowGolden &amp;&amp; goldenCount===0;
+  function safe(t) {
+    var remaining=targets.filter(function(p){return p.id!==t.id;});
+    if(remaining.length!==givers.length)return false;
+    // With only diagonal pairs excluded, matching always exists for equal sets of size &gt;=2.
+    if(remaining.length===1 &amp;&amp; remaining[0].id===givers[0].id)
+      return goldenAllowed &amp;&amp; t.id!==drawer.id;
+    return true;
+  }
+  var self=goldenAllowed &amp;&amp; targets.find(function(p){return p.id===drawer.id &amp;&amp; safe(p);});
+  var others=targets.filter(function(p){return p.id!==drawer.id &amp;&amp; safe(p);});
+  if(self &amp;&amp; (!others.length || Math.random()&lt;0.10))return self;
+  var cross=others.filter(function(p){return p.gender!==drawer.gender;});
+  var pool=cross.length?cross:others;
+  return pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+}
 function handle_(p){
   var ss=spreadsheet_(), ds=drawSheet_(ss), rs=rosterSheet_(ss,readDraws_(ds));
   var action=p.action||"get", list=readRoster_(rs), draws=readDraws_(ds);
@@ -698,13 +721,12 @@ function handle_(p){
     return {status:authorized_(p)?"ok":"unauthorized",apiVersion:API_VERSION};
   }
   if(action==="draw"){
-    var d=p.record||p, drawer=list.find(function(s){return s.id===d.drawerId;}), target=list.find(function(s){return s.id===d.targetId;});
+    var d=p.record||p, drawer=list.find(function(s){return s.id===d.drawerId;});
     if(!drawer)return snapshot_(ds,rs,"drawer_missing");
     if(draws.some(function(r){return r.drawerId===drawer.id;}))return snapshot_(ds,rs,"already_drawn");
-    if(!target || draws.some(function(r){return r.targetId===target.id;}))return snapshot_(ds,rs,"target_taken");
     if(!/^\d{4}$/.test(String(d.pin)))return {status:"invalid_pin",apiVersion:API_VERSION};
-    // Preserve the existing Golden Monita rule, but do not allow an avoidable self-draw when disabled.
-    if(drawer.id===target.id &amp;&amp; !settings_().allowGoldenMonita &amp;&amp; list.some(function(s){return s.id!==drawer.id &amp;&amp; !draws.some(function(r){return r.targetId===s.id;});}))return snapshot_(ds,rs,"target_taken");
+    var target=chooseRecipient_(drawer,list,draws,settings_().allowGoldenMonita);
+    if(!target)return snapshot_(ds,rs,"no_valid_match");
     var row=ds.getLastRow()+1;
     ds.getRange(row,9).setNumberFormat("@");
     ds.getRange(row,1,1,9).setValues([[drawer.id,Utilities.formatDate(new Date(),"Asia/Ulaanbaatar","yyyy.MM.dd HH:mm"),drawer.name,drawer.genderLabel,target.id,target.name,target.genderLabel,drawer.id===target.id?"Тийм":"Үгүй",String(d.pin)]]);
@@ -831,7 +853,8 @@ function doPost(e){
 
     // Collapses repeated hyphens so "Цог-Эрдэнэ" matches #27, but "Энхжаргал" (#9) stays distinct from "Энх-Жаргал" (#28)
     function normalizeName(str) {
-      return str.trim().toLowerCase().replace(/--+/g, '-');
+      return String(str || '').normalize('NFC').trim().toLowerCase()
+        .replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s*-\s*/g, '-').replace(/\s+/g, ' ');
     }
     function findExactStudent(input) {
       const target = normalizeName(input);
@@ -1126,18 +1149,25 @@ function doPost(e){
 
     /* 5. MATCHING (cross-gender priority + Golden Monita) */
     function selectTargetStudent(drawer, liveDraws) {
-      const takenIds = new Set(Object.values(liveDraws).map((r) => r.targetId));
-      const remaining = ROSTER.filter((s) => !takenIds.has(s.id));
-      if (remaining.length === 0) return null;
-
-      const selfAvailable = remaining.some((s) => s.id === drawer.id);
-      const others = remaining.filter((s) => s.id !== drawer.id);
-      if (others.length === 0 && selfAvailable) return drawer;
-      if (state.settings.allowGoldenMonita && selfAvailable && Math.random() < 0.10) return drawer;
-
-      const opposite = others.filter((s) => s.gender !== drawer.gender);
-      const pool = opposite.length > 0 ? opposite : others;
-      return pool[Math.floor(Math.random() * pool.length)];
+      const draws = Object.values(liveDraws);
+      const takenIds = new Set(draws.map(r => r.targetId));
+      const givenIds = new Set(draws.map(r => r.drawerId));
+      const targets = ROSTER.filter(s => !takenIds.has(s.id));
+      const givers = ROSTER.filter(s => s.id !== drawer.id && !givenIds.has(s.id));
+      const goldenAllowed = state.settings.allowGoldenMonita && !draws.some(r => r.drawerId === r.targetId);
+      const safe = target => {
+        const remaining = targets.filter(s => s.id !== target.id);
+        if (remaining.length !== givers.length) return false;
+        if (remaining.length === 1 && remaining[0].id === givers[0].id)
+          return goldenAllowed && target.id !== drawer.id;
+        return true;
+      };
+      const self = goldenAllowed && targets.find(s => s.id === drawer.id && safe(s));
+      const others = targets.filter(s => s.id !== drawer.id && safe(s));
+      if (self && (!others.length || Math.random() < .10)) return self;
+      const opposite = others.filter(s => s.gender !== drawer.gender);
+      const pool = opposite.length ? opposite : others;
+      return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
     }
 
     function formatTimestamp(d) {
@@ -1154,46 +1184,37 @@ function doPost(e){
     }
 
     async function executeAtomicDraw(drawer, pin) {
-      // No sheet configured: this device only
-      if (!hasSheet()) {
-        if (state.drawsById[drawer.id]) throw new Error('ALREADY_DRAWN');
-        const target = selectTargetStudent(drawer, state.drawsById);
-        if (!target) throw new Error('Сугалах хүн үлдсэнгүй');
-        const rec = buildRecord(drawer, target, pin);
-        state.drawsById[drawer.id] = rec;
-        saveLocalDraws();
-        updateStatsUI();
-        return rec;
-      }
-
-      // Never draw on stale data: without the sheet we cannot know who is taken
-      if (!(await fetchDrawsFromSheet())) throw new Error(OFFLINE_MSG);
-
+      if (!hasSheet()) throw new Error(OFFLINE_MSG);
+      if (!(await fetchDrawsFromSheet(true))) throw new Error(OFFLINE_MSG);
       for (let attempt = 0; attempt < 5; attempt++) {
-        if (state.drawsById[drawer.id]) throw new Error('ALREADY_DRAWN');
-        const target = selectTargetStudent(drawer, state.drawsById);
-        if (!target) throw new Error('Сугалах хүн үлдсэнгүй');
-        const rec = buildRecord(drawer, target, pin);
-
+        const current = ROSTER.find(s => s.id === drawer.id);
+        if (!current) throw new Error('Таны нэр жагсаалтаас хасагдсан байна.');
+        if (state.drawsById[current.id]) throw new Error('ALREADY_DRAWN');
+        // Target is a compatibility proposal for the previously deployed API. New backend chooses under lock.
+        const target = selectTargetStudent(current, state.drawsById);
+        if (!target) throw new Error('Дүрэмд нийцэх хүн үлдсэнгүй. Админтай холбогдоно уу.');
+        const rec = buildRecord(current, target, pin);
         const res = await postToSheet({ action: 'draw', record: rec });
         if (!res) throw new Error(OFFLINE_MSG);
         applySnapshot(res);
         if (res.status === 'already_drawn') throw new Error('ALREADY_DRAWN');
-        if (res.status === 'target_taken') continue;
-        if (res.status === 'ok') return state.drawsById[drawer.id] || rec;
         if (res.status === 'drawer_missing') throw new Error('Таны нэр жагсаалтаас хасагдсан байна.');
-
-        if (res.fallback) {
-          // Response was unreadable: re-read the sheet to see whether the draw really landed
-          if (!(await fetchDrawsFromSheet())) throw new Error(OFFLINE_MSG);
-          const saved = state.drawsById[drawer.id];
-          if (saved && saved.targetId === rec.targetId) return saved;
-          if (saved) throw new Error('ALREADY_DRAWN');
+        if (res.status === 'no_valid_match') throw new Error('Дүрэмд нийцэх хүн үлдсэнгүй. Админтай холбогдоно уу.');
+        if (res.status === 'target_taken') {
+          if (!(await fetchDrawsFromSheet(true))) throw new Error(OFFLINE_MSG);
           continue;
+        }
+        if (res.status === 'ok' || res.fallback) {
+          if (res.fallback && !(await fetchDrawsFromSheet(true))) throw new Error(OFFLINE_MSG);
+          const saved = state.drawsById[current.id];
+          if (saved && String(saved.pin) === pin) return saved;
+          if (saved) throw new Error('ALREADY_DRAWN');
+          if (res.fallback) throw new Error('Серверийн хариу тодорхойгүй. Дахин нэвтэрч шалгана уу.');
+          throw new Error('Сугалаа баталгаажаагүй. Дахин нэвтэрч шалгана уу.');
         }
         throw new Error('Хүснэгтэд хадгалж чадсангүй. Дахин оролдоно уу.');
       }
-      throw new Error('Хүснэгтэд хадгалж чадсангүй. Дахин оролдоно уу.');
+      throw new Error('Сугалаа зэрэг хийгдэж байна. Дахин оролдоно уу.');
     }
 
     /* 6. SOUND */
@@ -1385,7 +1406,7 @@ function doPost(e){
         let item = winner;
         if (i !== WINNER_INDEX) {
           const choices = ROSTER.filter((s) => s.id !== prevId);
-          item = choices[Math.floor(Math.random() * choices.length)];
+          item = choices.length ? choices[Math.floor(Math.random() * choices.length)] : winner;
         }
         prevId = item.id;
         frag.appendChild(createRouletteCard(item));
@@ -1567,6 +1588,12 @@ function doPost(e){
           els.nameInput.focus();
           return;
         }
+        // Always refresh the canonical roster before resolving a participant name.
+        if (!hasSheet()) { showToast(OFFLINE_MSG, 'error'); return; }
+        els.loginContinueBtn.disabled = true;
+        const ok = await fetchDrawsFromSheet(true);
+        els.loginContinueBtn.disabled = false;
+        if (!ok) { showToast(OFFLINE_MSG, 'error'); return; }
         const student = findExactStudent(raw);
         if (!student) {
           showToast('Нэрээ жагсаалтаас сонгоно уу', 'error');
@@ -1574,18 +1601,7 @@ function doPost(e){
           renderSuggestionList(raw);
           return;
         }
-
-        // Make sure we know whether this person already drew on another phone
-        if (hasSheet()) {
-          els.loginContinueBtn.disabled = true;
-          const ok = await fetchDrawsFromSheet();
-          els.loginContinueBtn.disabled = false;
-          if (!ok) { showToast(OFFLINE_MSG, 'error'); return; }
-        }
-
-        const currentStudent=ROSTER.find(s=>s.id===student.id);
-        if(!currentStudent){showToast('Таны нэр жагсаалтаас хасагдсан байна.','error');return;}
-        state.selectedStudent=currentStudent;
+        state.selectedStudent = student;
         if (state.drawsById[student.id]) {
           els.verifyPinName.textContent = student.name;
           els.verifyPinError.classList.add('hidden');
