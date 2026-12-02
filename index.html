@@ -603,6 +603,50 @@ function readAllDraws_(sheet) {
   return list;
 }
 
+function getRosterSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var rs = ss.getSheetByName("Roster");
+  if (!rs) {
+    rs = ss.insertSheet("Roster");
+    rs.appendRow(["id", "num", "name", "gender", "genderLabel"]);
+  }
+  return rs;
+}
+
+function readRoster_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var rs = ss.getSheetByName("Roster");
+  if (!rs || rs.getLastRow() &lt;= 1) return null;
+  var rows = rs.getDataRange().getValues();
+  var list = [];
+  for (var i = 1; i &lt; rows.length; i++) {
+    if (!rows[i][0] || !rows[i][2]) continue;
+    var g = String(rows[i][3]) === "M" ? "M" : "F";
+    list.push({
+      id: String(rows[i][0]),
+      num: list.length + 1,
+      name: String(rows[i][2]),
+      gender: g,
+      genderLabel: g === "M" ? "Эрэгтэй" : "Эмэгтэй"
+    });
+  }
+  return list.length ? list : null;
+}
+
+function saveRoster_(list) {
+  var rs = getRosterSheet_();
+  if (rs.getLastRow() &gt; 1) {
+    rs.deleteRows(2, rs.getLastRow() - 1);
+  }
+  if (Array.isArray(list) &amp;&amp; list.length) {
+    var rows = list.map(function(s, idx) {
+      var g = s.gender === "M" ? "M" : "F";
+      return [String(s.id), idx + 1, String(s.name), g, g === "M" ? "Эрэгтэй" : "Эмэгтэй"];
+    });
+    rs.getRange(2, 1, rows.length, 5).setValues(rows);
+  }
+}
+
 function jsonOut_(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
@@ -611,7 +655,7 @@ function jsonOut_(obj) {
 
 function doGet() {
   var sheet = getSheet_();
-  return jsonOut_({ status: "ok", draws: readAllDraws_(sheet) });
+  return jsonOut_({ status: "ok", draws: readAllDraws_(sheet), roster: readRoster_() });
 }
 
 function doPost(e) {
@@ -622,11 +666,16 @@ function doPost(e) {
     var payload = JSON.parse(e.postData.contents);
     var action = payload.action || "draw";
 
+    if (action === "save_roster") {
+      saveRoster_(payload.roster || []);
+      return jsonOut_({ status: "ok", draws: readAllDraws_(sheet), roster: readRoster_() });
+    }
+
     if (action === "reset_all") {
       if (sheet.getLastRow() &gt; 1) {
         sheet.deleteRows(2, sheet.getLastRow() - 1);
       }
-      return jsonOut_({ status: "ok", draws: [] });
+      return jsonOut_({ status: "ok", draws: [], roster: readRoster_() });
     }
 
     if (action === "reset_one" &amp;&amp; payload.drawerId) {
@@ -636,21 +685,29 @@ function doPost(e) {
           sheet.deleteRow(i + 1);
         }
       }
-      return jsonOut_({ status: "ok", draws: readAllDraws_(sheet) });
+      return jsonOut_({ status: "ok", draws: readAllDraws_(sheet), roster: readRoster_() });
     }
 
     if (action === "test") {
-      return jsonOut_({ status: "ok", message: "connected" });
+      return jsonOut_({ status: "ok", message: "connected", roster: readRoster_() });
     }
 
     var d = payload.record || payload;
+    var activeRoster = readRoster_();
+    if (activeRoster) {
+      var targetValid = activeRoster.some(function(s) { return s.id === d.targetId; });
+      if (!targetValid) {
+        return jsonOut_({ status: "target_taken", draws: readAllDraws_(sheet), roster: activeRoster });
+      }
+    }
+
     var existing = readAllDraws_(sheet);
     for (var j = 0; j &lt; existing.length; j++) {
       if (existing[j].drawerId === d.drawerId) {
-        return jsonOut_({ status: "already_drawn", draws: existing });
+        return jsonOut_({ status: "already_drawn", draws: existing, roster: activeRoster });
       }
       if (existing[j].targetId === d.targetId) {
-        return jsonOut_({ status: "target_taken", draws: existing });
+        return jsonOut_({ status: "target_taken", draws: existing, roster: activeRoster });
       }
     }
 
@@ -665,7 +722,7 @@ function doPost(e) {
       d.isGoldenMonita ? "Тийм" : "Үгүй",
       "'" + String(d.pin)
     ]);
-    return jsonOut_({ status: "ok", draws: readAllDraws_(sheet) });
+    return jsonOut_({ status: "ok", draws: readAllDraws_(sheet), roster: activeRoster });
   } finally {
     lock.releaseLock();
   }
@@ -898,6 +955,31 @@ function doPost(e) {
       try { localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(state.settings)); } catch (err) { console.warn(err); }
     }
 
+    function applyRosterArray(list) {
+      if (!Array.isArray(list) || !list.length) return;
+      ROSTER = list.map((s, idx) => {
+        const g = s.gender === 'M' ? 'M' : 'F';
+        return {
+          id: String(s.id || `s${idx + 1}`),
+          num: idx + 1,
+          name: String(s.name || '').trim(),
+          gender: g,
+          genderLabel: g === 'M' ? 'Эрэгтэй' : 'Эмэгтэй'
+        };
+      }).filter((s) => s.name);
+      saveLocalRoster();
+    }
+
+    async function syncRosterToSheet() {
+      if (!hasSheet()) return;
+      try {
+        const res = await postToSheet({ action: 'save_roster', roster: ROSTER });
+        if (res && Array.isArray(res.roster)) applyRosterArray(res.roster);
+      } catch (err) {
+        console.warn('Roster sync warning:', err);
+      }
+    }
+
     function applyDrawsArray(list) {
       if (!Array.isArray(list)) return;
       const map = {};
@@ -925,6 +1007,7 @@ function doPost(e) {
         const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, { redirect: 'follow', credentials: 'omit', cache: 'no-store' });
         const data = JSON.parse(await res.text());
         if (data && data.status === 'ok' && Array.isArray(data.draws)) {
+          if (Array.isArray(data.roster) && data.roster.length) applyRosterArray(data.roster);
           applyDrawsArray(data.draws);
           ok = true;
         }
@@ -1004,6 +1087,7 @@ function doPost(e) {
 
         const res = await postToSheet({ action: 'draw', record: rec });
         if (!res) throw new Error(OFFLINE_MSG);
+        if (Array.isArray(res.roster) && res.roster.length) applyRosterArray(res.roster);
         if (Array.isArray(res.draws)) applyDrawsArray(res.draws);
         if (res.status === 'already_drawn') throw new Error('ALREADY_DRAWN');
         if (res.status === 'target_taken') continue;
@@ -1515,7 +1599,7 @@ function doPost(e) {
       els.exportCsvBtn.addEventListener('click', exportExcelCSV);
 
       // Add student to roster
-      const handleAddStudent = () => {
+      const handleAddStudent = async () => {
         const raw = els.newStudentName.value.trim();
         if (!raw || !CYRILLIC_ONLY_REGEX.test(raw)) {
           showToast('Зөвхөн Монгол кирилл үсгээр нэр бичнэ үү', 'error');
@@ -1538,6 +1622,7 @@ function doPost(e) {
         saveLocalRoster();
         els.newStudentName.value = '';
         updateStatsUI();
+        await syncRosterToSheet();
         showToast(`${raw} жагсаалтад нэмэгдлээ`);
       };
       els.addStudentBtn.addEventListener('click', handleAddStudent);
@@ -1573,18 +1658,27 @@ function doPost(e) {
         const st = ROSTER.find((x) => x.id === id);
         ROSTER = ROSTER.filter((x) => x.id !== id);
         saveLocalRoster();
-        if (state.drawsById[id]) {
-          delete state.drawsById[id];
-          saveLocalDraws();
-          if (hasSheet()) {
+
+        // Remove draw record if this person drew someone OR if someone else drew this removed person
+        const affectedDrawerIds = Object.values(state.drawsById)
+          .filter((r) => r.drawerId === id || r.targetId === id)
+          .map((r) => r.drawerId);
+        for (const dId of affectedDrawerIds) {
+          delete state.drawsById[dId];
+        }
+        if (affectedDrawerIds.length) saveLocalDraws();
+
+        if (hasSheet()) {
+          await syncRosterToSheet();
+          for (const dId of affectedDrawerIds) {
             try {
-              const res = await postToSheet({ action: 'reset_one', drawerId: id });
+              const res = await postToSheet({ action: 'reset_one', drawerId: dId });
               if (res) await afterSheetReset(res);
             } catch (err) { console.warn('Sheet delete sync warning:', err); }
           }
         }
         updateStatsUI();
-        showToast(`${st ? st.name : 'Оролцогч'} жагсаалтаас хасагдлаа`);
+        showToast(`${st ? st.name : 'Оролцогч'} жагсаалтаас бүрмөсөн хасагдлаа`);
         state.pendingDeleteId = null;
         els.singleDeleteConfirm.classList.add('hidden');
       });
