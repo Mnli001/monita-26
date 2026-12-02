@@ -1301,7 +1301,7 @@ function doPost(e){
             data=await res.json();
           }
           if(!data||data.revealVersion!==1){setSheetStatus(false);return null;}
-          if(data.status==='unauthorized'){adminCredential='';state.adminDrawsById={};els.adminPanelModal.classList.add('hidden');showToast('Админы эрх хүчингүй болсон.','error');}
+          if(data.status==='unauthorized'){adminCredential='';state.adminDrawsById={};els.adminTableBody.replaceChildren();els.adminPanelModal.classList.add('hidden');showToast('Админы эрх хүчингүй болсон.','error');}
           if(!Array.isArray(data.draws))throw new Error(data.message||'bad response');
           applySnapshot(data);setSheetStatus(true);return data;
         } catch(err) { setSheetStatus(false); console.warn('Google Sheets fetch failed:',err); return null; }
@@ -1590,6 +1590,11 @@ function doPost(e){
       state.selectedStudent = null;
       state.pendingPin = '';
       state.activeRecord = null;
+      state.revealPinVisible = false;
+      els.revealPinText.textContent = '••••';
+      els.revealDrawerLabel.textContent = '';
+      els.revealTargetName.textContent = '';
+      els.revealTargetGender.textContent = '';
       state.rosterOpen = false;
       els.nameInput.value = '';
       els.cyrillicError.classList.add('hidden');
