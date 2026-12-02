@@ -56,9 +56,38 @@ function drawSheet_(ss) {
 }
 function readDraws_(sh) {
   if (sh.getLastRow() < 2) return [];
-  return sh.getRange(2,1,sh.getLastRow()-1,9).getDisplayValues().filter(function(r){return r[0];}).map(function(r){
-    return {drawerId:r[0],timestamp:r[1],drawer:r[2],drawerGender:r[3],targetId:r[4],target:r[5],targetGender:r[6],isGoldenMonita:r[7]==="Тийм" || r[7]==="TRUE",pin:r[8]};
+  var rows=sh.getRange(2,1,sh.getLastRow()-1,9).getDisplayValues().filter(function(r){return r[0];}).map(function(r){
+    return {drawerId:r[0],timestamp:r[1],drawer:r[2],drawerGender:r[3],targetId:r[4],target:r[5],targetGender:r[6],isGoldenMonita:false,pin:r[8]};
   });
+  var by=new Map(rows.map(function(r){return [r.drawerId,r.targetId];}));
+  rows.forEach(function(r){r.isGoldenMonita=r.drawerId!==r.targetId && by.get(r.targetId)===r.drawerId;});
+  return rows;
+}
+function syncGoldenFlags_(sh){
+  if(sh.getLastRow()<2)return;
+  var rows=sh.getRange(2,1,sh.getLastRow()-1,9).getDisplayValues(), by=new Map();
+  rows.forEach(function(r){if(r[0])by.set(r[0],r[4]);});
+  var flags=rows.map(function(r){return [r[0] && r[0]!==r[4] && by.get(r[4])===r[0]?"Тийм":"Үгүй"];});
+  sh.getRange(2,8,flags.length,1).setValues(flags);
+}
+// Explicit one-time migration. Only invalid self-draws are removed.
+// Call from the Apps Script editor; never runs automatically or through the public API.
+function repairLegacySelfDraws(){
+  var lock=LockService.getScriptLock();
+  lock.waitLock(15000);
+  try{
+    var ss=spreadsheet_(), ds=drawSheet_(ss);
+    var bad=readDraws_(ds).filter(function(d){return d.drawerId===d.targetId;});
+    if(bad.length){
+      var stamp=Utilities.formatDate(new Date(),"Asia/Ulaanbaatar","yyyyMMdd_HHmmss");
+      var backup=ds.copyTo(ss); backup.setName("BeforeSelfRepair_"+stamp+"_"+Utilities.getUuid().slice(0,6)); backup.hideSheet();
+      deleteMatching_(ds,function(r){return !!r[0] && r[0]===r[4];});
+    }
+    syncGoldenFlags_(ds);
+    changed_(); SpreadsheetApp.flush();
+    console.log("Invalid self-draws reset: "+bad.length+". Other draw targets and PINs preserved.");
+    return {reset:bad.length};
+  }finally{lock.releaseLock();}
 }
 function person_(id,name,g,num) {
   g=g==="M"?"M":"F"; return {id:String(id),num:num,name:String(name).trim(),gender:g,genderLabel:g==="M"?"Эрэгтэй":"Эмэгтэй"};
@@ -101,7 +130,7 @@ function changed_(id) {
 }
 function snapshot_(ds,rs,status,extra){
   SpreadsheetApp.flush();
-  var out={status:status||"ok",apiVersion:API_VERSION,matchingVersion:2,revision:revision_(),draws:readDraws_(ds),roster:readRoster_(rs),settings:settings_(),recentAdminOps:recent_()};
+  var out={status:status||"ok",apiVersion:API_VERSION,matchingVersion:3,revision:revision_(),draws:readDraws_(ds),roster:readRoster_(rs),settings:settings_(),recentAdminOps:recent_()};
   Object.keys(extra||{}).forEach(function(k){out[k]=extra[k];}); return out;
 }
 function json_(v){return ContentService.createTextOutput(JSON.stringify(v)).setMimeType(ContentService.MimeType.JSON);}
@@ -112,27 +141,42 @@ function deleteMatching_(sh,predicate,width){
   for(var i=rows.length-1;i>=0;i--)if(predicate(rows[i])){sh.deleteRow(i+2);count++;}
   return count;
 }
-// Return a random available recipient, preferring opposite gender, without stranding the last giver.
+// A Golden Monita is a reciprocal pair; self-draws are always forbidden.
 function chooseRecipient_(drawer,list,draws,allowGolden) {
-  var usedTargets=new Set(draws.map(function(d){return d.targetId;}));
-  var usedGivers=new Set(draws.map(function(d){return d.drawerId;}));
-  var targets=list.filter(function(p){return !usedTargets.has(p.id);});
-  var givers=list.filter(function(p){return p.id!==drawer.id && !usedGivers.has(p.id);});
-  var goldenCount=draws.filter(function(d){return d.drawerId===d.targetId;}).length;
-  var goldenAllowed=allowGolden && goldenCount===0;
-  function safe(t) {
-    var remaining=targets.filter(function(p){return p.id!==t.id;});
-    if(remaining.length!==givers.length)return false;
-    // With only diagonal pairs excluded, matching always exists for equal sets of size >=2.
-    if(remaining.length===1 && remaining[0].id===givers[0].id)
-      return goldenAllowed && t.id!==drawer.id;
-    return true;
+  var by=new Map(draws.map(function(d){return [d.drawerId,d.targetId];}));
+  var taken=new Set(draws.map(function(d){return d.targetId;}));
+  var targets=list.filter(function(p){return !taken.has(p.id);});
+  var givers=list.filter(function(p){return p.id!==drawer.id && !by.has(p.id);});
+  function permitted(g,t,assigned){return g.id!==t.id && (allowGolden || assigned.get(t.id)!==g.id);}
+  // Verify a complete continuation exists before committing the current draw.
+  // MRV backtracking also handles the no-reciprocal-pair option.
+  function feasible(gs,ts,assigned,budget){
+    if(!gs.length)return !ts.length;
+    if(--budget.left<0)return false;
+    var best=0, opts=null;
+    for(var i=0;i<gs.length;i++){
+      var c=ts.filter(function(t){return permitted(gs[i],t,assigned);});
+      if(!c.length)return false;
+      if(opts===null || c.length<opts.length){best=i;opts=c;}
+    }
+    var g=gs[best], rest=gs.filter(function(_,i){return i!==best;});
+    for(var j=0;j<opts.length;j++){
+      var t=opts[j]; assigned.set(g.id,t.id);
+      var ok=feasible(rest,ts.filter(function(x){return x.id!==t.id;}),assigned,budget);
+      assigned.delete(g.id);
+      if(ok)return true;
+    }
+    return false;
   }
-  var self=goldenAllowed && targets.find(function(p){return p.id===drawer.id && safe(p);});
-  var others=targets.filter(function(p){return p.id!==drawer.id && safe(p);});
-  if(self && (!others.length || Math.random()<0.10))return self;
-  var cross=others.filter(function(p){return p.gender!==drawer.gender;});
-  var pool=cross.length?cross:others;
+  var eligible=targets.filter(function(t){
+    if(!permitted(drawer,t,by))return false;
+    by.set(drawer.id,t.id);
+    var ok=feasible(givers,targets.filter(function(x){return x.id!==t.id;}),by,{left:20000});
+    by.delete(drawer.id);
+    return ok;
+  });
+  var cross=eligible.filter(function(t){return t.gender!==drawer.gender;});
+  var pool=cross.length?cross:eligible;
   return pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
 }
 function handle_(p){
@@ -152,8 +196,8 @@ function handle_(p){
     if(!target)return snapshot_(ds,rs,"no_valid_match");
     var row=ds.getLastRow()+1;
     ds.getRange(row,9).setNumberFormat("@");
-    ds.getRange(row,1,1,9).setValues([[drawer.id,Utilities.formatDate(new Date(),"Asia/Ulaanbaatar","yyyy.MM.dd HH:mm"),drawer.name,drawer.genderLabel,target.id,target.name,target.genderLabel,drawer.id===target.id?"Тийм":"Үгүй",String(d.pin)]]);
-    changed_(); return snapshot_(ds,rs);
+    ds.getRange(row,1,1,9).setValues([[drawer.id,Utilities.formatDate(new Date(),"Asia/Ulaanbaatar","yyyy.MM.dd HH:mm"),drawer.name,drawer.genderLabel,target.id,target.name,target.genderLabel,"Үгүй",String(d.pin)]]);
+    syncGoldenFlags_(ds); changed_(); return snapshot_(ds,rs);
   }
   if(["add_student","remove_student","reset_one","reset_all","set_settings","set_pass"].indexOf(action)===-1)return {status:"unsupported_action",apiVersion:API_VERSION};
   if(!authorized_(p))return {status:"unauthorized",apiVersion:API_VERSION};
@@ -186,6 +230,7 @@ function handle_(p){
     if(pass.length<8 || pass.length>128)return {status:"invalid_password",apiVersion:API_VERSION};
     props_().setProperty("ADMIN_PASSCODE",pass);
   }
+  if(action==="remove_student" || action==="reset_one" || action==="reset_all")syncGoldenFlags_(ds);
   changed_(req); return snapshot_(ds,rs);
 }
 function locked_(p){
