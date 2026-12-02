@@ -101,7 +101,7 @@ function changed_(id) {
 }
 function snapshot_(ds,rs,status,extra){
   SpreadsheetApp.flush();
-  var out={status:status||"ok",apiVersion:API_VERSION,revision:revision_(),draws:readDraws_(ds),roster:readRoster_(rs),settings:settings_(),recentAdminOps:recent_()};
+  var out={status:status||"ok",apiVersion:API_VERSION,matchingVersion:2,revision:revision_(),draws:readDraws_(ds),roster:readRoster_(rs),settings:settings_(),recentAdminOps:recent_()};
   Object.keys(extra||{}).forEach(function(k){out[k]=extra[k];}); return out;
 }
 function json_(v){return ContentService.createTextOutput(JSON.stringify(v)).setMimeType(ContentService.MimeType.JSON);}
@@ -112,6 +112,29 @@ function deleteMatching_(sh,predicate,width){
   for(var i=rows.length-1;i>=0;i--)if(predicate(rows[i])){sh.deleteRow(i+2);count++;}
   return count;
 }
+// Return a random available recipient, preferring opposite gender, without stranding the last giver.
+function chooseRecipient_(drawer,list,draws,allowGolden) {
+  var usedTargets=new Set(draws.map(function(d){return d.targetId;}));
+  var usedGivers=new Set(draws.map(function(d){return d.drawerId;}));
+  var targets=list.filter(function(p){return !usedTargets.has(p.id);});
+  var givers=list.filter(function(p){return p.id!==drawer.id && !usedGivers.has(p.id);});
+  var goldenCount=draws.filter(function(d){return d.drawerId===d.targetId;}).length;
+  var goldenAllowed=allowGolden && goldenCount===0;
+  function safe(t) {
+    var remaining=targets.filter(function(p){return p.id!==t.id;});
+    if(remaining.length!==givers.length)return false;
+    // With only diagonal pairs excluded, matching always exists for equal sets of size >=2.
+    if(remaining.length===1 && remaining[0].id===givers[0].id)
+      return goldenAllowed && t.id!==drawer.id;
+    return true;
+  }
+  var self=goldenAllowed && targets.find(function(p){return p.id===drawer.id && safe(p);});
+  var others=targets.filter(function(p){return p.id!==drawer.id && safe(p);});
+  if(self && (!others.length || Math.random()<0.10))return self;
+  var cross=others.filter(function(p){return p.gender!==drawer.gender;});
+  var pool=cross.length?cross:others;
+  return pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+}
 function handle_(p){
   var ss=spreadsheet_(), ds=drawSheet_(ss), rs=rosterSheet_(ss,readDraws_(ds));
   var action=p.action||"get", list=readRoster_(rs), draws=readDraws_(ds);
@@ -121,13 +144,12 @@ function handle_(p){
     return {status:authorized_(p)?"ok":"unauthorized",apiVersion:API_VERSION};
   }
   if(action==="draw"){
-    var d=p.record||p, drawer=list.find(function(s){return s.id===d.drawerId;}), target=list.find(function(s){return s.id===d.targetId;});
+    var d=p.record||p, drawer=list.find(function(s){return s.id===d.drawerId;});
     if(!drawer)return snapshot_(ds,rs,"drawer_missing");
     if(draws.some(function(r){return r.drawerId===drawer.id;}))return snapshot_(ds,rs,"already_drawn");
-    if(!target || draws.some(function(r){return r.targetId===target.id;}))return snapshot_(ds,rs,"target_taken");
     if(!/^\d{4}$/.test(String(d.pin)))return {status:"invalid_pin",apiVersion:API_VERSION};
-    // Preserve the existing Golden Monita rule, but do not allow an avoidable self-draw when disabled.
-    if(drawer.id===target.id && !settings_().allowGoldenMonita && list.some(function(s){return s.id!==drawer.id && !draws.some(function(r){return r.targetId===s.id;});}))return snapshot_(ds,rs,"target_taken");
+    var target=chooseRecipient_(drawer,list,draws,settings_().allowGoldenMonita);
+    if(!target)return snapshot_(ds,rs,"no_valid_match");
     var row=ds.getLastRow()+1;
     ds.getRange(row,9).setNumberFormat("@");
     ds.getRange(row,1,1,9).setValues([[drawer.id,Utilities.formatDate(new Date(),"Asia/Ulaanbaatar","yyyy.MM.dd HH:mm"),drawer.name,drawer.genderLabel,target.id,target.name,target.genderLabel,drawer.id===target.id?"Тийм":"Үгүй",String(d.pin)]]);
